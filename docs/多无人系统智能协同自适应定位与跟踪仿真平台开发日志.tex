@@ -18,7 +18,7 @@
 \usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, backgrounds, calc, shadows.blur}
 \usepackage[colorlinks=true, linkcolor=OceanDeep, urlcolor=OceanBlue, citecolor=OceanDeep]{hyperref}
 
-% ==================== 视觉色彩体系（深海蓝 / 电光青 / 珊瑚橙 / 翡翠绿） ====================
+% ==================== 视觉色彩体系（深海蓝 / 电光青 / 靛蓝 / 琥珀 / 翡翠绿） ====================
 \definecolor{OceanDeep}{HTML}{0B2547}
 \definecolor{OceanBlue}{HTML}{125B9A}
 \definecolor{OceanLight}{HTML}{EAF5FF}
@@ -32,6 +32,8 @@
 \definecolor{CoralSoft}{HTML}{FFF0EB}
 \definecolor{IndigoDeep}{HTML}{3730A3}
 \definecolor{IndigoSoft}{HTML}{EEF2FF}
+\definecolor{PurpleDeep}{HTML}{6D28D9}
+\definecolor{PurpleSoft}{HTML}{F3E8FF}
 \definecolor{SlateText}{HTML}{1E293B}
 \definecolor{SlateMuted}{HTML}{475569}
 \definecolor{RuleGray}{HTML}{CBD5E1}
@@ -45,13 +47,13 @@
 \ctexset{
   section = {
     format = \large\bfseries\color{OceanDeep},
-    beforeskip = 0.75em,
-    afterskip = 0.35em
+    beforeskip = 0.85em,
+    afterskip = 0.38em
   },
   subsection = {
     format = \normalsize\bfseries\color{OceanBlue},
-    beforeskip = 0.50em,
-    afterskip = 0.22em
+    beforeskip = 0.55em,
+    afterskip = 0.24em
   }
 }
 
@@ -61,9 +63,9 @@
   skip=4pt
 }
 \setlist{nosep, leftmargin=1.6em}
-\setlength{\parskip}{2.2pt}
+\setlength{\parskip}{2.4pt}
 \setlength{\parindent}{2em}
-\linespread{1.10}
+\linespread{1.12}
 
 % ==================== 页眉页脚 ====================
 \pagestyle{fancy}
@@ -93,68 +95,162 @@
 \vspace{-0.2em}
 \noindent{\color{OceanBlue}\rule{\textwidth}{0.9pt}}
 
-\vspace{0.3em}
-\noindent{\color{OceanDeep}\textbf{摘要：}}本开发日志系统总结并横向对比了 \textbf{MiniMax M4} 与 \textbf{Gemini 4 Neon} 两款前沿大模型在同等极限工程指令下独立构建 Windows 桌面端三维仿真上位机——《多无人系统智能协同自适应定位与跟踪仿真平台》的全链路成果。两套系统均基于 Three.js、Vite、TypeScript 与 Tauri 2 构建，面向近海多岛礁复杂水域中 10 艘水面无人艇（USV）与 5 架空中四旋翼无人机（UAV）协同定位与跟踪高速机动水面目标艇的硬核场景，在完全去敏、零假数据、免画质降级的双轨同屏影子对比框架下分别走出两条各具特色的算法技术路线：MiniMax M4 采用“信息形式 $H_\infty$ 滤波 + Bi-LSTM 时序残差网络 + 自适应动态面控制 DSC + Fire 轻量网络与傅里叶残差律”的数据驱动混合路线；Gemini 4 Neon 则自主设计了“三模式交互多模型最大相关熵 KL 信息一致性滤波（\texttt{MC-IMM-KLA}）+ 非线性扩张状态观测器与解析控制障碍函数协同跟踪（\texttt{ESO-CBF-CT}）”的纯解析自适应闭环架构。综合实测表明，\textbf{Gemini 4 Neon 在开发时间（约 3 小时）、额度成本（Pro 周额度仅 8\%）与最终软件质量三个维度上均显著超越 MiniMax M4}（后者耗时约一整晚、返工轮次较多且耗尽 119 元档周额度），并在定位提升率（\textbf{+61.03\%}）、3D 实装建模与稳浪姿态、左右均衡“图标+中文”人机界面以及 60\,FPS 实时渲染上达到旗舰级工程水准。
+\vspace{0.35em}
+\noindent{\color{OceanDeep}\textbf{摘要：}}本开发日志系统记录并深度对比了 \textbf{MiniMax M4} 与 \textbf{Gemini 4 Neon} 两款大模型分别独立交付的 Windows 桌面端三维仿真上位机——《多无人系统智能协同自适应定位与跟踪仿真平台》。两套项目所使用的工程提示词均由 \textbf{Gemini 4 Neon} 撰写，但在设计哲学上存在刻意演进：交付给 MiniMax M4 的第一版提示词采用\textbf{“强规格定向对齐型”}范式，明确指定算法路线、7 张视觉参考图与详细 UI 布局清单；交付给 Gemini 4 Neon 的第二版提示词则升级为\textbf{“目标导向自主原创型”}极限指令，仅定义物理任务边界、美学终极质感与硬性指标，要求模型自主开展顶刊文献调研、原创双轨算法并由后端机理自然衍生前端界面。两套软件均基于 Three.js、Vite、TypeScript 与 Tauri 2 构建，面向近海多岛礁复杂水域中 10 艘水面无人艇（USV）与 5 架四旋翼无人机（UAV）对高速机动水面目标艇执行协同定位与动态跟踪，在严格去敏、零假数据、免画质降级的双轨同屏影子对比引擎下分别走出\textbf{数据驱动混合路线}（信息形式 $H_\infty$ + Bi-LSTM + DSC/Fire-NN/RFF）与\textbf{纯解析信息论自适应路线}（\texttt{MC-IMM-KLA + ESO-CBF-CT}）。综合工程实测表明，\textbf{Gemini 4 Neon 在开发时间（约 3 小时）、额度成本（Pro 周额度 8\%）与交付质量三个维度上均全面超越 MiniMax M4}（后者耗费约一整晚、修改轮次较多、交互偏慢且耗尽 119 元档周额度）。本文通过 3 张彩色 TikZ 技术流程图与两套系统的全套实景对比截图，全面剖析两版提示词设计、双模型资源效能、底层控制估计机理与三维人机交互品质。
 
-% ==================== 一、工程任务边界与提示词设计准则 ====================
-\section{任务场景定义与旗舰级提示词工程准则}
+% ==================== 一、两版差异化提示词设计哲学 ====================
+\section{双项目提示词工程演进：从“强规格定向”到“目标导向自主原创”}
 
-本项目旨在打造一套兼具\textbf{航空航天指挥台 UI 审美、电影级实时海洋画面质感与顶级控制/机器人期刊算法严谨度}的 Windows 原生桌面仿真上位机。围绕近海多岛礁复杂水域中的海空跨域集群协同定位与跟踪难题，工程提示词确立了五项核心任务约束与质量锚点：
-\begin{enumerate}
-  \item \textbf{海空异构编队与复杂挑战工况}：集群由 3 组共 10 艘水面无人艇（USV）与 5 架空中四旋翼无人机（UAV）组成，对穿行于 5--8 座近海岛礁间的高速机动目标艇（循环执行蛇形突防、绕岛隐蔽、变速急转）执行协同定位与动态合围跟踪，全程直面\textbf{岛礁三维视线遮挡（3D LOS Occlusion）、通信拒止与随机拓扑切换、重尾非高斯脉冲噪声、间歇传感丢包与多向海浪扰动}五大挑战。
-  \item \textbf{真实闭环与双轨同屏影子对比（方案 A）}：严禁静态假数据或削弱基准刷指标，必须由固定步长 RK4 数值积分与确定性种子 PRNG 在完全一致的随机扰动、遮挡与断链序列下同步并行运行“公平传统基准轨”与“自研先进算法轨”，在完整评估周期内真实稳定实现\textbf{定位精度提升 $>30\%$、跟踪精度提升 $>20\%$}。
-  \item \textbf{视觉参考前置与高写实免档位妥协}：在 3D 建模前调用生图工具生成无人机三视图、无人艇三视图、近海岛礁地貌、晴空海浪双尾迹氛围与 $1024\times 1024$ 几何应用图标母图（不含 UI 参考图，UI 由后端算法结构自主衍生）；软件不设画质妥协开关，开箱即满血写实并稳锁流畅 60\,FPS。
-  \item \textbf{算法驱动的深海蓝玻璃 HUD 与航天级 HiDPI 曲线}：深海蓝磨砂玻璃基底配 WCAG AAA 高对比度文字，中央 3D 视口净占比 $\ge 75\%$；从零手写原生 HiDPI Canvas 2D 双曲线引擎，集成 Fritsch--Carlson 保单调样条、双通道电光青辉光 vs. 暖珊瑚橙虚线、青翠 45$^\circ$ 斜纹增益夹层带、突发工况事件幕布、60\,FPS 呼吸信标、磁吸十字探针及 4$\times$ DPI 论文级导图弹窗。
-  \item \textbf{Tauri 2 原生桌面封装与严格去敏}：默认无边框全屏启动，深海蓝启动幕布零白屏过渡，右上角固定安全退出按钮调用 Rust 进程退出命令，全尺寸自定义 Windows \texttt{icon.ico} 嵌入同名 \texttt{.exe}，全工程零敏感信息泄露。
-\end{enumerate}
+两套项目面对同一近海海空跨域多无人协同定位与跟踪任务场景，均遵循五项不可逾越的底层红线：（1）严格去敏与零敏感信息泄露；（2）禁止将本地参考目录混入源码或构建产物；（3）拒绝静态假数据，所有误差与提升率必须由确定性 RK4 双轨同屏影子仿真引擎实时解算，且在含遮挡、噪声与拓扑切换的完整周期内真实达成\textbf{定位精度提升 $>30\%$、跟踪精度提升 $>20\%$}；（4）界面禁止设置画质降级开关，开箱即呈现高写实效果并稳锁流畅高帧率；（5）基于 Tauri 2 封装为无边框全屏启动、零白屏过渡、自定义全尺寸图标的同名 Windows 独立可执行程序。
 
-% ==================== 二、双大模型综合效能与质量对比 ====================
-\section{MiniMax M4 与 Gemini 4 Neon 用量消耗与工程效果全景对比}
-
-在同等高标准工程要求下，笔者先后使用 \textbf{MiniMax M4} 与 \textbf{Gemini 4 Neon} 完成了整套平台的端到端构建与打包交付。从实际交互体验、资源消耗与最终软件品质来看，两者在\textbf{时间、成本、质量}三大核心维度上呈现出清晰代差，定量对比汇总如表~\ref{tab:llm_compare} 所示。
+值得特别指出的是，\textbf{两套项目所使用的提示词均由 Gemini 4 Neon 撰写，但两版提示词在约束粒度与创作自由度上并不相同}，体现了从“精细化工程蓝图约束”向“释放大模型自主创新上限”的提示词工程范式跃迁（表~\ref{tab:prompt_diff}）。
 
 \begin{table}[H]
   \centering
-  \caption{MiniMax M4 与 Gemini 4 Neon 端到端工程开发效能、额度成本与交付质量对比}
+  \caption{Gemini 4 Neon 为两个项目撰写的两版差异化工程提示词核心维度对比}
+  \label{tab:prompt_diff}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabularx}{\textwidth}{>{\bfseries}l Y Y}
+    \toprule
+    \rowcolor{OceanDeep}
+    \color{white}\textbf{提示词设计维度} & \color{white}\textbf{第一版（面向 MiniMax M4：强规格定向对齐型）} & \color{white}\textbf{第二版（面向 Gemini 4 Neon：目标导向自主原创型）} \\
+    \midrule
+    \rowcolor{OceanLight!60}
+    提示词定位与基调 & 资深全栈图形学与控制仿真工程师的详尽规格说明书 & 极限工程指令：对标航空指挥台 UI、纪录片海洋质感与顶刊严谨度 \\
+    视觉参考图策略 & 强制前置生成 \textbf{7 张}参考图，包含 \texttt{ui\_layout\_hud.png} 与 \texttt{telemetry\_charts\_ref.png} 两张界面参考 & 精简为 \textbf{5 张}（仅 3D 实体与图标），\textbf{明确禁止 UI 生图}，由后端算法结构自然衍生前端面板 \\
+    \rowcolor{OceanLight!60}
+    核心算法要求 & 直接指定算法脉络：$H_\infty$ 滤波 + Bi-LSTM + 间歇“预测—校正” + 轻量级神经网络 + 动态面控制 DSC & 禁止照搬模板，要求主动检索 \emph{IEEE TAC}/\emph{Automatica}/\emph{TRO} 等前沿文献，\textbf{完全自主原创双轨算法}并输出《算法设计说明书》 \\
+    三维环境写法 & 显式指定图形学技术清单（Gerstner 波、Three.js \texttt{Sky}、V 形双 Kelvin 尾波、\texttt{InstancedMesh}） & \textbf{只定义终极实景感官氛围}（晴日碎金波光、浅滩渐变、丝滑双尾迹），渲染实现手法全权放开 \\
+    \rowcolor{OceanLight!60}
+    界面与按钮纪律 & 预先列出顶栏、左控（含海况/噪声/遮挡滑块与 16 节点点选）、右图（含拓扑小图）完整元件表 & 设立\textbf{“零冗余、零重复按钮铁律”}，严禁为凑数堆砌面板，保留四项核心布局锚点（$\ge 75\%$ 视口、右上安全退出、KPI 双曲线、全尺寸响应式） \\
+    质量验收闭环 & 单轮 1920$\times$1080 与 1366$\times$768 截屏 + 曲线特写自检（目标 50--60\,FPS） & 强制\textbf{“毒舌艺术总监”两轮视觉、交互与算法自检返工闭环}，要求在 1080p/2K 下稳锁 60\,FPS \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+两版提示词的差异直接塑造了两个项目的工程走向：第一版提示词通过细粒度规格清单保证了 MiniMax M4 能够沿着既定混合神经网络路线落地全部预设组件；而第二版提示词通过大幅减少“微观实现绑架”、强化“机理原创、界面极简与审美上限”，充分激活了 Gemini 4 Neon 在前沿控制理论综合、自定义着色器创作与人机工效精修上的综合能力。
+
+% ==================== 二、双大模型综合效能与消耗对比 ====================
+\section{MiniMax M4 与 Gemini 4 Neon 用量消耗与工程效能全景对比}
+
+在完成两套完整桌面端三维仿真平台的开发、测试与打包交付后，笔者从\textbf{开发时间、额度成本、交付质量}三个核心维度对两款大模型进行了全面复盘（表~\ref{tab:llm_compare}）。实际使用体验差异非常明显：\textbf{MiniMax M4 整体响应偏慢，完成整个项目大约用了一整晚，期间经历了较多轮次的修改调整，最终将 119 元档的周额度完全耗尽，整体使用节奏不够顺畅}；相比之下，\textbf{Gemini 4 Neon 仅耗时约 3 小时、仅消耗 Pro 周额度约 8\%，就在时间、成本与最终软件质量三个维度上全面超越了 MiniMax M4}。
+
+\begin{table}[H]
+  \centering
+  \caption{MiniMax M4 与 Gemini 4 Neon 端到端工程消耗、交互体验与交付质量全景对比}
   \label{tab:llm_compare}
   \footnotesize
   \renewcommand{\arraystretch}{1.18}
   \begin{tabularx}{\textwidth}{>{\bfseries}l Y Y}
     \toprule
     \rowcolor{OceanDeep}
-    \color{white}\textbf{评估维度} & \color{white}\textbf{MiniMax M4（\texttt{multi-unmanned-sim}）} & \color{white}\textbf{Gemini 4 Neon（\texttt{multi-unmanned-sim-neon}）} \\
+    \color{white}\textbf{综合对比维度} & \color{white}\textbf{MiniMax M4（\texttt{multi-unmanned-sim}）} & \color{white}\textbf{Gemini 4 Neon（\texttt{multi-unmanned-sim-neon}）} \\
     \midrule
     \rowcolor{OceanLight!60}
-    开发耗时（时间维度） & 约\textbf{一整晚}，响应节奏偏慢，需经历多轮返工调整 & 仅约 \textbf{3 小时}，并行规划与端到端闭环推进极快 \\
-    额度消耗（成本维度） & \textbf{耗尽 119 元档周额度}，长链路上下文迭代成本高 & 仅消耗 \textbf{Pro 周额度约 8\%}，极高工程产出性价比 \\
+    时间维度（总耗时） & 约\textbf{一整晚}，单轮推理与迭代节奏较慢，需多轮往复修改 & 仅约 \textbf{3 小时}，多工具高并发协同推进，节奏干脆流畅 \\
+    成本维度（额度消耗） & \textbf{耗尽 119 元档周额度}，长程多轮迭代成本高昂 & 仅消耗 \textbf{Pro 周额度约 8\%}，极高工程单位成本效率 \\
     \rowcolor{OceanLight!60}
-    整体开发体感 & 生成速度偏慢、迭代往复较多，交互节奏不够顺畅 & 思考缜密、响应干脆利落，多轮定向精修直击要害 \\
-    自主算法范式 & 数据驱动混合：信息形式 $H_\infty$ + Bi-LSTM + DSC/Fire-NN & 纯解析信息论：\texttt{MC-IMM-KLA} + \texttt{ESO-CBF-CT}（零训练） \\
+    开发交互体感 & 偏慢、修改次数较多，整体使用不够爽快 & 架构洞察准确、响应敏捷，定向精修执行度极高 \\
+    算法路线与依赖 & 数据驱动混合（需 PyTorch 离线训练 3 组网络、10\,615 参数） & 纯解析信息论（零离线训练开销、数学闭环自洽、单步 0.11\,ms） \\
     \rowcolor{OceanLight!60}
-    协同定位精度提升 & \textbf{+34.45\%}（240\,s 周期，0.708\,m $\to$ 0.464\,m） & \textbf{+61.03\%}（120\,s 综合）/ \textbf{+51.47\%}（极限压测） \\
-    协同跟踪精度提升 & \textbf{+33.96\%}（240\,s 周期，1.822\,m $\to$ 1.203\,m） & \textbf{+34.33\%}（120\,s 综合）/ \textbf{+48.40\%}（极限压测） \\
+    协同定位精度提升 & \textbf{+34.45\%}（240\,s 评估，0.708\,m $\to$ 0.464\,m） & \textbf{+61.03\%}（120\,s 综合）/ \textbf{+51.47\%}（96\,s 极限压测） \\
+    协同跟踪精度提升 & \textbf{+33.96\%}（240\,s 评估，1.822\,m $\to$ 1.203\,m） & \textbf{+34.33\%}（120\,s 综合）/ \textbf{+48.40\%}（96\,s 极限压测） \\
     \rowcolor{OceanLight!60}
-    实时解算与渲染帧率 & 10\,Hz 控制 / 9.6$\times$ 无头速度，50--60\,FPS 渲染 & 50\,Hz RK4 单步 0.11\,ms（$\sim$180$\times$ 实时），稳锁 \textbf{60\,FPS} \\
-    三维装备与海岛质感 & 多组件程序化平台、单层网格树丛与基础乘浪随动 & 10 站位双断级深 V 艇、CNC 四旋翼、三层松柏湿礁、稳浪阻尼 \\
+    引擎吞吐与渲染帧率 & 10\,Hz 控制 / 9.6$\times$ 无头速度，50--60\,FPS 渲染 & 50\,Hz RK4 / $\sim$180$\times$ 实时吞吐，1080p 稳锁 \textbf{60\,FPS} \\
+    三维装备与海浪物理 & 程序化舰艇/无人机、基础波面随动与海岛草木 & 10 站位双断级深 V 艇、CNC 四旋翼、三层松柏湿礁、5 点水线惯性稳浪 \\
     \rowcolor{OceanLight!60}
-    HUD 布局与人机工效 & 经典左控右图布局，参数滑块较密集 & 左右均衡飞行指挥台，“图标+直白中文”零学习成本，净视口 \textbf{80.1\%} \\
+    界面均衡与易用性 & 左控含大量滑块与 16 节点表，右图较紧凑 & 左右对称平衡、“图标+中文”一眼即懂、全景自动环绕运镜、净视口 \textbf{80.1\%} \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-从工程实战角度总结，\textbf{Gemini 4 Neon 在时间（3 小时 vs. 一整晚）、成本（Pro 周额度 8\% vs. 119 元档周额度耗尽）与综合质量三个维度上全面胜出}。其关键优势体现在三方面：其一，工具调用与任务编排高度并发，从文献调研、视觉参考图生成、算法数学建模到多分辨率自动化视觉审查一气呵成；其二，不盲目堆砌重量级模型，而是直击物理与控制机理本质，用纯解析 \texttt{MC-IMM-KLA + ESO-CBF-CT} 体系在零离线训练开销下实现了更高的定位精度提升（+61.03\%）与近 180$\times$ 实时仿真吞吐；其三，面对用户关于 3D 建模精细度、船体摇晃阻尼、左右 UI 均衡性及全景自动运镜的精修诉求，能够快速完成精准外科手术式升级。
+为直观呈现两款模型在“时间效率、额度节余、算法增益与系统工程质量”上的综合代差，图~\ref{fig:efficiency_chart} 绘制了四维归一化效能与交付品质彩色对比图。
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.86\textwidth]{screenshots/main_overview.png}
-  \caption{Gemini 4 Neon 最终交付版本运行全景（1920$\times$1080，实测 60\,FPS，中央 3D 净视口 80.1\%，左右均衡“图标+中文”飞行指挥台与双轨实时误差对比曲线）}
-  \label{fig:neon_overview}
+  \begin{tikzpicture}[font=\footnotesize]
+    % 背景底板
+    \fill[OceanLight!45, rounded corners=6pt] (-0.3,-0.4) rectangle (15.4,4.55);
+    \draw[OceanBlue!40, rounded corners=6pt, line width=0.7pt] (-0.3,-0.4) rectangle (15.4,4.55);
+
+    % 图例
+    \fill[IndigoDeep!78, rounded corners=2pt] (9.1,4.02) rectangle (9.65,4.28);
+    \node[anchor=west, font=\scriptsize\bfseries\color{IndigoDeep}] at (9.72,4.15) {MiniMax M4（耗尽 119 元周额 / 一整晚）};
+    \fill[CyanAccent, rounded corners=2pt] (1.0,4.02) rectangle (1.55,4.28);
+    \node[anchor=west, font=\scriptsize\bfseries\color{OceanDeep}] at (1.62,4.15) {Gemini 4 Neon（仅 Pro 周额 8\% / 约 3 小时）};
+
+    % 四个水平对比条（满宽 = 8.4cm）
+    % 1. 额度节余率（剩余可用周额度比例）
+    \node[anchor=east, font=\footnotesize\bfseries\color{OceanDeep}] at (3.6,3.35) {周额度节余与成本效率};
+    \fill[RuleGray!45, rounded corners=2pt] (3.8,3.38) rectangle (12.2,3.68);
+    \fill[CyanAccent, rounded corners=2pt] (3.8,3.38) rectangle (11.53,3.68);
+    \node[anchor=west, font=\scriptsize\bfseries\color{CyanAccent}] at (12.35,3.53) {92\% 节余（仅耗 8\%）};
+    \fill[RuleGray!45, rounded corners=2pt] (3.8,3.02) rectangle (12.2,3.30);
+    \fill[AmberDeep!85, rounded corners=2pt] (3.8,3.02) rectangle (4.35,3.30);
+    \node[anchor=west, font=\scriptsize\color{AmberDeep}] at (12.35,3.16) {0\% 节余（119 元档耗尽）};
+
+    % 2. 开发交付速度
+    \node[anchor=east, font=\footnotesize\bfseries\color{OceanDeep}] at (3.6,2.38) {端到端开发时间效率};
+    \fill[RuleGray!45, rounded corners=2pt] (3.8,2.41) rectangle (12.2,2.71);
+    \fill[CyanAccent, rounded corners=2pt] (3.8,2.41) rectangle (11.35,2.71);
+    \node[anchor=west, font=\scriptsize\bfseries\color{CyanAccent}] at (12.35,2.56) {约 3 小时高速闭环};
+    \fill[RuleGray!45, rounded corners=2pt] (3.8,2.05) rectangle (12.2,2.33);
+    \fill[IndigoDeep!72, rounded corners=2pt] (3.8,2.05) rectangle (7.25,2.33);
+    \node[anchor=west, font=\scriptsize\color{IndigoDeep}] at (12.35,2.19) {约一整晚（偏慢多改）};
+
+    % 3. 协同定位精度提升
+    \node[anchor=east, font=\footnotesize\bfseries\color{OceanDeep}] at (3.6,1.41) {综合工况定位精度提升};
+    \fill[RuleGray!45, rounded corners=2pt] (3.8,1.44) rectangle (12.2,1.74);
+    \fill[EmeraldDeep, rounded corners=2pt] (3.8,1.44) rectangle (11.12,1.74);
+    \node[anchor=west, font=\scriptsize\bfseries\color{EmeraldDeep}] at (12.35,1.59) {+61.03\%（远超 30\%）};
+    \fill[RuleGray!45, rounded corners=2pt] (3.8,1.08) rectangle (12.2,1.36);
+    \fill[IndigoDeep!72, rounded corners=2pt] (3.8,1.08) rectangle (7.93,1.36);
+    \node[anchor=west, font=\scriptsize\color{IndigoDeep}] at (12.35,1.22) {+34.45\%（达标 $>30\%$）};
+
+    % 4. 综合工程与视觉交互品质
+    \node[anchor=east, font=\footnotesize\bfseries\color{OceanDeep}] at (3.6,0.44) {三维建模与 HUD 综合品质};
+    \fill[RuleGray!45, rounded corners=2pt] (3.8,0.47) rectangle (12.2,0.77);
+    \fill[OceanBlue, rounded corners=2pt] (3.8,0.47) rectangle (11.78,0.77);
+    \node[anchor=west, font=\scriptsize\bfseries\color{OceanBlue}] at (12.35,0.62) {60\,FPS / 80.1\% 净视口};
+    \fill[RuleGray!45, rounded corners=2pt] (3.8,0.11) rectangle (12.2,0.39);
+    \fill[IndigoDeep!72, rounded corners=2pt] (3.8,0.11) rectangle (9.65,0.39);
+    \node[anchor=west, font=\scriptsize\color{IndigoDeep}] at (12.35,0.25) {50--60\,FPS / 传统布局};
+  \end{tikzpicture}
+  \caption{Gemini 4 Neon 与 MiniMax M4 在成本效率、开发速度、定位精度增益与综合品质四维度直观对比}
+  \label{fig:efficiency_chart}
 \end{figure}
 
-% ==================== 三、双项目核心技术原理深度解析与彩色流程图 ====================
-\section{两套平台背后的核心技术原理深度解析}
+% ==================== 三、双项目主界面全景实拍对比 ====================
+\section{两套平台主界面全景实拍与交互架构对比}
 
-虽然两套平台面对同一物理场景与评价标准，但 MiniMax M4 与 Gemini 4 Neon 各自采用了截然不同的理论范式。图~\ref{fig:dual_paradigm} 以彩色架构流程图全景呈现了两条技术路线的共享仿真底座与核心方法分野。
+图~\ref{fig:dual_main_hud} 并列展示了 MiniMax M4 与 Gemini 4 Neon 最终交付版本在全屏运行下的主界面全景实拍。两套界面均落实了深海蓝半透明磨砂玻璃（Glassmorphism）视觉体系、晴空海面动态波光与右侧实时双轨误差对比曲线，但在空间构图、视觉平衡度与操作直观性上呈现出显著风格差异：
+
+\begin{itemize}
+  \item \textbf{MiniMax M4 界面架构（图~\ref{fig:m4_hud}）}：采用贯穿式顶部导航条 + 左侧全高功能面板 + 右侧高密度 KPI 与双曲线栏。左侧集成了倍速按钮、海况/噪声/遮挡三联滑块、目标机动切换、6 项图层开关及 16 节点点选列表（支持单节点选中高亮邻居通信链路），功能颗粒度细密，但左右两侧栏均接近顶底贯通，面板信息密度较高。
+  \item \textbf{Gemini 4 Neon 界面架构（图~\ref{fig:neon_hud}）}：经过两轮艺术总监级构图打磨，升级为\textbf{左右对称悬浮 + 正下方居中视角/图层坞}的航空指挥台构型。左上精简面板承载仿真控制、目标机动、对抗工况注入（带实时状态胶囊）与可折叠的后端算法机理遥测（\texttt{IMM} 三模式概率、\texttt{MCC} 脉冲抑制率、代数连通度 $\lambda_2$、\texttt{ESO} 浪扰观测与 \texttt{CBF} 介入数）；右上面板专注呈现核心达标卡片与两张大幅舒展的 HiDPI 双曲线图；两侧面板底部均自然留白，使 1920$\times$1080 分辨率下中央 3D 净视口高达 \textbf{80.1\%}（1366$\times$768 达 \textbf{76.3\%}）。全部按钮统一采用“定制线性 SVG 图标 + 精炼中文短字”双标注，零重复入口，用户无需悬停即可一眼掌握全部操作；全景与高空视角同时支持电影级柔和自动跟拍与约 $2^\circ/\text{s}$ 缓速航拍环绕，并在任意鼠标交互瞬间无缝礼让。
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.85\textwidth}
+    \includegraphics[width=\textwidth]{screenshots/m4_main_hud.png}
+    \caption{MiniMax M4 版本主界面运行全景（$t=47.1\text{\,s}$，定位提升 +40.6\%、跟踪提升 +31.8\%，左侧含滑块与 16 节点遥测列表）}
+    \label{fig:m4_hud}
+  \end{subfigure}\\[0.55em]
+  \begin{subfigure}[b]{0.85\textwidth}
+    \includegraphics[width=\textwidth]{screenshots/main_overview.png}
+    \caption{Gemini 4 Neon 版本主界面运行全景（1920$\times$1080 稳锁 60\,FPS，左右对称平衡布局 + 底部居中视角图层栏，净视口 80.1\%）}
+    \label{fig:neon_hud}
+  \end{subfigure}
+  \caption{MiniMax M4 与 Gemini 4 Neon 两套平台主界面全景实拍直观对比}
+  \label{fig:dual_main_hud}
+\end{figure}
+
+% ==================== 四、两套平台核心技术原理深度解析 ====================
+\section{双项目核心技术原理深度解析与彩色架构流程图}
+
+虽然两套平台面对同一物理场景（10 艘 3-DOF Fossen 无人艇 + 5 架 3D 四旋翼无人机 + 1 艘多模式高机动目标艇）与严苛评价标准，但受两版提示词差异化引导，MiniMax M4 与 Gemini 4 Neon 分别构建了\textbf{“离线训练轻量神经网络 + 鲁棒混合滤波控制”}与\textbf{“零训练纯解析信息论一致性 + 观测器抗扰安全控制”}两条独立完整的技术体系。图~\ref{fig:dual_paradigm} 以彩色架构流程图全景呈现了两条技术路线的共享物理底座与核心方法分野。
 
 \begin{figure}[H]
   \centering
@@ -174,11 +270,11 @@
   ]
     % 顶部共享环境层
     \node[shared, minimum width=14.6cm] (env) {
-      \textbf{\color{OceanDeep} 共享确定性仿真物理底座（Fixed-Step RK4, $\Delta t=0.02\text{\,s}$ + Mulberry32 Seeded PRNG）}\\[1pt]
+      \textbf{\color{OceanDeep} 共享确定性仿真物理底座（Fixed-Step RK4, $\Delta t=0.02\text{\,s}$ + 确定性 Seeded PRNG）}\\[1pt]
       {\scriptsize 10 艘 3-DOF Fossen USV（3 战术编组）+ 5 架 3D 四旋翼 UAV + 多模式高机动目标艇 $\mid$ 岛礁 3D LOS 遮挡 / 切换拓扑 / 通信拒止 / 重尾脉冲噪声}
     };
 
-    % 左侧：MiniMax M4 数据驱动混合路线（严格对称放置，中间留足 1.0cm 间距）
+    % 左侧：MiniMax M4 数据驱动混合路线
     \node[m4box, anchor=north, minimum width=6.7cm] (m4loc) at ($(env.south)+(-3.9cm,-1.35cm)$) {
       \textbf{\color{IndigoDeep} M4 定位层：信息形式 $H_\infty$ + Bi-LSTM 补偿}\\[-1pt]
       {\scriptsize Huber $\chi^2$ 新息抗差 $\to$ $H_\infty$ Riccati 更新 $\to$ 校正/协同/预测切换}\\[-1pt]
@@ -208,7 +304,7 @@
       {\scriptsize Gerstner 同步海浪与浅滩白沫 $\mid$ 蕾丝双 Kelvin 尾波与 UAV 渐隐航迹 $\mid$ Fritsch--Carlson 单调样条与 4$\times$ 论文级导图}
     };
 
-    % 分组背景框（标签置底或留白嵌入，彻底避开顶部接入箭头）
+    % 分组背景框
     \begin{scope}[on background layer]
       \node[draw=IndigoDeep!70, dashed, line width=0.8pt, rounded corners=5pt, fill=IndigoSoft!35, fit=(m4loc)(m4ctrl), inner sep=5.5pt] (m4bg) {};
       \node[draw=CyanAccent!80, dashed, line width=0.8pt, rounded corners=5pt, fill=CyanSoft!35, fit=(neonloc)(neonctrl), inner sep=5.5pt] (neonbg) {};
@@ -216,7 +312,7 @@
     \node[font=\scriptsize\bfseries\color{IndigoDeep}, fill=white, inner sep=2pt, anchor=center] at (m4bg.north) {MiniMax M4 路线（离线 PyTorch 训练 + 混合滤波控制）};
     \node[font=\scriptsize\bfseries\color{CyanAccent}, fill=white, inner sep=2pt, anchor=center] at (neonbg.north) {Gemini 4 Neon 路线（零离线训练 + 纯解析信息论与安全控制）};
 
-    % 连线（从共享底座底部中央分叉，精准接入左右分组上沿）
+    % 连线
     \coordinate (midSplit) at ($(env.south)+(0,-3.2mm)$);
     \draw[arr] (env.south) -- (midSplit);
     \draw[arrm4] (midSplit) -| ($(m4bg.north)+(0,2.2mm)$);
@@ -231,17 +327,98 @@
   \label{fig:dual_paradigm}
 \end{figure}
 
-\subsection{MiniMax M4 方案技术原理：类脑混合滤波与轻量级神经网络离线训练闭环}
+\subsection{共享物理动力学底座：3-DOF 非线性 USV 与 3D UAV 闭环模型}
 
-MiniMax M4 方案（\texttt{multi-unmanned-sim}）主打\textbf{“模型滤波 + 轻量神经网络在线残差补偿”}的混合技术路线，通过同源仿真数据在 PyTorch 中离线训练 3 组紧凑网络（总计 10\,615 参数），再导出 JSON 权重由 TypeScript 预分配 \texttt{Float32Array} 执行零依赖前向推理：
-\begin{itemize}
-  \item \textbf{协同定位（信息形式 $H_\infty$ 滤波 + Huber 抗差 + Bi-LSTM）}：首先基于归一化新息平方 $\mathrm{NIS}=\bm{\nu}^\top \bm{S}^{-1}\bm{\nu}$ 对超过 $\chi^2_{0.99}$ 门限的重尾 Student-$t$ 噪声执行 Huber 等效协方差放大；随后采用信息形式 $H_\infty$ 鲁棒滤波更新 $\bm{P}^+=[(\bm{P}^-)^{-1}+\bm{H}^\top(\bm{R}')^{-1}\bm{H}-c\bm{I}_4]^{-1}$ 以抑制模型失配，并在节点层实施“校正—协同—预测”三态切换；最后通过 20 步滑动窗口的双向长短期记忆网络（Bi-LSTM，含定位网络 4\,914 参数与目标网络 4\,658 参数）输出二维残差修正量 $\Delta\hat{\bm{p}}$，补偿近岸多径偏差与滤波滞后。
-  \item \textbf{协同跟踪（自适应动态面控制 DSC + Fire 网络 + 随机傅里叶特征 RFF）}：在视线导引（LOS）基础上引入一阶动态面滤波器 $\tau_{f,i}\dot{\alpha}_{f,i}+\alpha_{f,i}=\alpha_i$ 避免反步法“微分爆炸”；以 12 维艇体速度、艏向与三波段波相位作为输入，由双层 SqueezeNet 风格 Fire 模块（1\,043 参数）估计离线未建模加速度 $\hat{\bm{a}}_{\text{NN}}$，再叠加 20 维随机傅里叶特征基 $\bm{\phi}(\bm{f})$ 与带 $\sigma$-修正项的在线参数更新律逼近剩余海浪扰动，在 240\,s 周期内相对标准 EKF + 反步法/PID 基准实现定位 \textbf{+34.45\%}、跟踪 \textbf{+33.96\%} 的提升。
-\end{itemize}
+两套平台均采用四阶龙格—库塔（RK4）以固定物理步长 $\Delta t = 0.02\text{\,s}$ 推进连续时间动力学，从根源上保证仿真数值与渲染帧率完全解耦。水面无人艇（USV）水平面位姿 $\bm{\eta}_i = [x_i, z_i, \psi_i]^\top$ 与体坐标系速度 $\bm{\nu}_i = [u_i, v_i, r_i]^\top$ 遵循经典 Fossen 三自由度非线性水动力方程：
+\begin{equation}
+  \dot{\bm{\eta}}_i = \bm{R}(\psi_i)\bm{\nu}_i, \qquad
+  \bm{M}\dot{\bm{\nu}}_i + \bm{C}(\bm{\nu}_i)\bm{\nu}_i + \bm{D}(\bm{\nu}_i)\bm{\nu}_i = \bm{\tau}_i + \bm{\tau}_{d,i}(t)
+\end{equation}
+其中 $\bm{M}=\mathrm{diag}(m_{11},m_{22},m_{33})$ 为含附加质量的惯性矩阵，$\bm{C}(\bm{\nu}_i)$ 为斜对称科氏—向心矩阵，$\bm{D}(\bm{\nu}_i)$ 涵盖线性与二次非线性水动力阻尼项，$\bm{\tau}_{d,i}(t)$ 综合多向海浪力、洋流偏流与未建模耦合扰动。空中四旋翼无人机（UAV）巡航于高空视距层，服从受气动阻尼与阵风扰动作用的二阶三维空间动力学，并由机体系水平加速度物理反解出俯仰角与横滚角以驱动真实飞行倾角。
 
-\subsection{Gemini 4 Neon 方案技术原理：\texttt{MC-IMM-KLA + ESO-CBF-CT} 纯解析自适应闭环}
+\subsection{MiniMax M4 核心技术原理：信息形式 \texorpdfstring{$H_\infty$}{H∞} 滤波 + Bi-LSTM + DSC/Fire-NN 混合闭环}
 
-Gemini 4 Neon 方案（\texttt{multi-unmanned-sim-neon}）立足 \emph{Automatica}、\emph{IEEE TAC} 与 \emph{IEEE TCyb} 四条前沿理论脉络，摒弃对离线训练数据分布的依赖，构建了一套数学自洽、数值稳定、单步仅需 0.11\,ms 的纯解析海空跨域估计与安全控制闭环（详细机理见彩色流程图~\ref{fig:neon_algo}）。
+MiniMax M4 版本采用“物理滤波底座 + 离线 PyTorch 轻量化神经网络 + 在线残差自适应”架构，其核心闭环信息流见彩色流程图~\ref{fig:m4_algo}，三组离线训练网络的架构规格列于表~\ref{tab:m4_nn}。
+
+\begin{figure}[H]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\footnotesize,
+    node distance=5mm and 5.2mm,
+    sens/.style={rectangle, rounded corners=4pt, draw=OceanDeep, line width=0.85pt, fill=OceanLight, text=OceanDeep, align=center, inner sep=4.5pt, minimum height=9.5mm},
+    est/.style={rectangle, rounded corners=4pt, draw=IndigoDeep, line width=0.9pt, fill=IndigoSoft, text=SlateText, align=center, inner sep=4.5pt, minimum height=9.5mm},
+    nn/.style={rectangle, rounded corners=4pt, draw=PurpleDeep, line width=0.9pt, fill=PurpleSoft, text=SlateText, align=center, inner sep=4.5pt, minimum height=9.5mm},
+    ctrl/.style={rectangle, rounded corners=4pt, draw=AmberDeep, line width=0.9pt, fill=AmberSoft, text=SlateText, align=center, inner sep=4.5pt, minimum height=9.5mm},
+    plant/.style={rectangle, rounded corners=4pt, draw=CoralDeep, line width=0.9pt, fill=CoralSoft, text=SlateText, align=center, inner sep=4.5pt, minimum height=9.5mm},
+    arr/.style={-{Stealth[length=2.1mm, width=1.45mm]}, line width=0.88pt, draw=IndigoDeep}
+  ]
+    % 上排：定位层
+    \node[sens, minimum width=3.1cm] (m1) {\textbf{多源间歇传感}\\[-1pt]{\scriptsize GNSS / 测速 / 测距 / 目标}\\[-1pt]{\scriptsize Student-$t$ 噪声 + CTMC 拓扑}};
+    \node[est, right=5.5mm of m1, minimum width=3.4cm] (m2) {\textbf{\color{IndigoDeep} Huber + 信息形式 $H_\infty$}\\[-1pt]{\scriptsize $\mathrm{NIS}>\chi^2_{0.99}$ 协方差放大}\\[-1pt]{\scriptsize 校正—协同—预测三态切换}};
+    \node[nn, right=5.5mm of m2, minimum width=3.4cm] (m3) {\textbf{\color{PurpleDeep} Bi-LSTM 时序补偿}\\[-1pt]{\scriptsize $W=20$ 步特征滑动窗口}\\[-1pt]{\scriptsize 双网络 9\,572 参数零依赖推理}};
+    \node[sens, right=5.5mm of m3, minimum width=3.1cm] (m4) {\textbf{协同槽位规划}\\[-1pt]{\scriptsize 平滑编队参考艏向}\\[-1pt]{\scriptsize 近岸软排斥避障槽位}};
+
+    % 下排：控制层
+    \node[ctrl, below=10.5mm of m4, minimum width=3.1cm] (m5) {\textbf{\color{AmberDeep} LOS + DSC 动态面}\\[-1pt]{\scriptsize $\tau_{f,i}\dot{\alpha}_{f,i}+\alpha_{f,i}=\alpha_i$}\\[-1pt]{\scriptsize 消除经典反步微分爆炸}};
+    \node[nn, left=5.5mm of m5, minimum width=3.4cm] (m6) {\textbf{\color{PurpleDeep} Fire 轻量网络逼近}\\[-1pt]{\scriptsize 12 维速度/海况/波相位}\\[-1pt]{\scriptsize 1\,043 参数估计未建模动态}};
+    \node[ctrl, left=5.5mm of m6, minimum width=3.4cm] (m7) {\textbf{\color{AmberDeep} 20 维 RFF 在线残差}\\[-1pt]{\scriptsize $\hat{d}_i=\theta_i\hat{a}_{\text{NN},i}+\bm{w}_i^\top\bm{\phi}(\bm{f})$}\\[-1pt]{\scriptsize $\sigma$-修正自适应参数更新}};
+    \node[plant, left=5.5mm of m7, minimum width=3.1cm] (m8) {\textbf{\color{CoralDeep} 3-DOF 推力合成}\\[-1pt]{\scriptsize 推力饱和限幅 $\bm{\tau}$}\\[-1pt]{\scriptsize RK4 动力学积分推进}};
+
+    % 分组虚线框
+    \coordinate (mCtrlBot) at ($(m7.south)+(0,-8.0mm)$);
+    \begin{scope}[on background layer]
+      \node[draw=IndigoDeep, dashed, line width=0.75pt, rounded corners=5pt, fill=IndigoSoft!35, fit=(m2)(m3), inner sep=4.5pt, label={[font=\scriptsize\bfseries\color{IndigoDeep}]above:M4 协同定位层（信息形式 $H_\infty$ + 离线 Bi-LSTM 残差修正）}] {};
+      \node[draw=AmberDeep, dashed, line width=0.75pt, rounded corners=5pt, fill=AmberSoft!35, fit=(m5)(m6)(m7)(mCtrlBot), inner sep=4.5pt, label={[font=\scriptsize\bfseries\color{AmberDeep}, yshift=-1pt]below:M4 协同跟踪控制层（自适应动态面 DSC + Fire 网络 + 傅里叶残差律）}] {};
+    \end{scope}
+
+    % 箭头
+    \draw[arr] (m1) -- (m2);
+    \draw[arr] (m2) -- (m3);
+    \draw[arr] (m3) -- (m4);
+    \draw[arr] (m4) -- (m5);
+    \draw[arr] (m5) -- (m6);
+    \draw[arr] (m6) -- (m7);
+    \draw[arr] (m7) -- (m8);
+    \draw[arr, draw=CoralDeep] (m8.north) -- node[right, font=\scriptsize\color{CoralDeep}] {状态演化} (m1.south);
+    \draw[arr, draw=AmberDeep] (m5.south) -- ++(0,-4.8mm) -| node[pos=0.28, below, font=\scriptsize\color{AmberDeep}] {动态面跟踪误差 $\bm{z}_2=\bm{\nu}-\bm{\alpha}_f$} (m7.south);
+  \end{tikzpicture}
+  }
+  \caption{MiniMax M4 版本核心算法（信息形式 $H_\infty$ + Bi-LSTM + DSC/Fire-NN/RFF）彩色闭环流程图}
+  \label{fig:m4_algo}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{连续时间马尔可夫拓扑与 Huber--$H_\infty$ 鲁棒滤波}：通过 4 状态连续时间马尔可夫链（正常连通、轻度退化、重度退化、分组隔离）驱动通信链路切换；传感更新阶段依据归一化新息平方 $\mathrm{NIS}=\bm{\nu}^\top\bm{S}^{-1}\bm{\nu}$ 对超过 $\chi^2_{0.99}$ 门限的 Student-$t$ 重尾野值按 $R'=R\sqrt{\mathrm{NIS}/g_m}$ 平滑放大等效噪声协方差，并经信息形式 $H_\infty$ Riccati 修正更新后验协方差 $\bm{P}^+=[(\bm{P}^-)^{-1}+\bm{H}^\top(\bm{R}')^{-1}\bm{H}-c\bm{I}_4]^{-1}$ 与增益 $\bm{K}=\bm{P}^+\bm{H}^\top(\bm{R}')^{-1}$，同时在节点层实现“校正—协同—预测”三模式切换。
+  \item \textbf{Bi-LSTM 离线训练与零依赖纯 TS 推理}：在同源动力学下采集多工况样本，经 PyTorch 余弦退火训练 60 轮并导出紧凑 JSON 权重（表~\ref{tab:m4_nn}），前端通过预分配 \texttt{Float32Array} 执行纯矩阵乘加前向推理，利用 20 步滑动窗口在线补偿近岸多径偏差与非线性滤波滞后。
+  \item \textbf{自适应动态面控制（DSC）与 Fire/RFF 扰动逼近}：借助一阶动态面滤波器 $\tau_{f,i}\dot{\alpha}_{f,i}+\alpha_{f,i}=\alpha_i$ 消除反步法微分爆炸，利用双层 Fire 轻量网络结合 20 维随机傅里叶特征基 $\bm{\phi}(\bm{f})$ 合成总扰动估计 $\hat{d}_i=\theta_i\hat{a}_{\text{NN},i}+\bm{w}_i^\top\bm{\phi}(\bm{f})$，再由带 $\sigma$-修正项的自适应控制律输出三自由度推力：
+  \begin{equation}
+    \tau_i = M_{ii}\big(\dot{\alpha}_{f,i}-K_{2,i}z_{2,i}-\hat{d}_i-\kappa\tanh(z_{2,i}/\varepsilon)\big)+C_i(\bm{\nu})+D_i(\bm{\nu})
+  \end{equation}
+\end{enumerate}
+
+\begin{table}[H]
+  \centering
+  \caption{MiniMax M4 版本三组离线训练轻量级神经网络架构规格与验证残差}
+  \label{tab:m4_nn}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabularx}{\textwidth}{X c c c c c}
+    \toprule
+    \rowcolor{IndigoDeep}
+    \color{white}\textbf{网络名称与权重文件} & \color{white}\textbf{网络架构} & \color{white}\textbf{输入维度} & \color{white}\textbf{输出维度} & \color{white}\textbf{参数量} & \color{white}\textbf{验证残差（前 $\to$ 后）} \\
+    \midrule
+    定位补偿网络（\texttt{loc\_bilstm.json}） & Bi-LSTM + $\tanh$ 稠密头 & $20\times 16$ & 2（$\Delta x,\Delta y$） & 4\,914 & $0.283 \to 0.261$ \\
+    \rowcolor{IndigoSoft!50}
+    目标补偿网络（\texttt{tgt\_bilstm.json}） & Bi-LSTM + $\tanh$ 稠密头 & $20\times 14$ & 2（$\Delta x_t,\Delta y_t$） & 4\,658 & $0.468 \to 0.311$ \\
+    未建模动态网络（\texttt{ctrl\_fire.json}） & 双层 Fire 模块（ReLU） & $12$ & 3（$\hat{a}_u,\hat{a}_v,\hat{a}_r$） & 1\,043 & $0.359 \to 0.0067$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Gemini 4 Neon 核心技术原理：\texttt{MC-IMM-KLA + ESO-CBF-CT} 纯解析信息论与安全控制闭环}
+
+Gemini 4 Neon 版本严格遵循第二版提示词“拒绝模板、文献驱动、完全自主原创”的理念，综合借鉴 Battistelli \& Chisci（\emph{Automatica}, 2014）Kullback--Leibler 概率密度一致性、Chen 等（\emph{Automatica}, 2017）最大相关熵滤波、Blom \& Bar-Shalom（\emph{IEEE TAC}, 1988）交互多模型估计、Ames 等（\emph{IEEE TAC}, 2017）安全控制障碍函数以及 Peng 等（\emph{IEEE TCyb}, 2019/2021）扩张状态观测器抗扰理论，设计了零离线训练依赖、纯解析可证明稳定的 \texttt{MC-IMM-KLA + ESO-CBF-CT} 闭环架构（图~\ref{fig:neon_algo}）。
 
 \begin{figure}[H]
   \centering
@@ -268,11 +445,11 @@ Gemini 4 Neon 方案（\texttt{multi-unmanned-sim-neon}）立足 \emph{Automatic
     \node[ctrl, left=5.5mm of n6, minimum width=3.4cm] (n7) {\textbf{\color{EmeraldDeep} 非线性 ESO 浪扰抵消}\\[-1pt]{\scriptsize 实时观测纵荡/艏摇浪扰 $\hat{\bm{d}}$}\\[-1pt]{\scriptsize 推力前馈补偿消除静差}};
     \node[plant, left=5.5mm of n7, minimum width=3.1cm] (n8) {\textbf{\color{CoralDeep} 3-DOF USV / UAV}\\[-1pt]{\scriptsize RK4 固定步长动力学积分}\\[-1pt]{\scriptsize 5 点水线惯性稳浪姿态}};
 
-    % 背景分组框（底部预留空间完全避开反馈箭标）
+    % 背景分组框
     \coordinate (ctrlBotPad) at ($(n7.south)+(0,-8.0mm)$);
     \begin{scope}[on background layer]
-      \node[draw=CyanAccent, dashed, line width=0.75pt, rounded corners=5pt, fill=CyanSoft!35, fit=(n2)(n3)(n4), inner sep=4.5pt, label={[font=\scriptsize\bfseries\color{CyanAccent}]above:协同定位层：\texttt{MC-IMM-KLA}（最大相关熵交互多模型 KL 一致性信息滤波）}] {};
-      \node[draw=EmeraldDeep, dashed, line width=0.75pt, rounded corners=5pt, fill=EmeraldSoft!30, fit=(n5)(n6)(n7)(ctrlBotPad), inner sep=4.5pt, label={[font=\scriptsize\bfseries\color{EmeraldDeep}, yshift=-1pt]below:协同跟踪控制层：\texttt{ESO-CBF-CT}（扩张状态观测器 + 解析控制障碍函数协同跟踪）}] {};
+      \node[draw=CyanAccent, dashed, line width=0.75pt, rounded corners=5pt, fill=CyanSoft!35, fit=(n2)(n3)(n4), inner sep=4.5pt, label={[font=\scriptsize\bfseries\color{CyanAccent}]above:Neon 协同定位层：\texttt{MC-IMM-KLA}（最大相关熵交互多模型 KL 一致性信息滤波）}] {};
+      \node[draw=EmeraldDeep, dashed, line width=0.75pt, rounded corners=5pt, fill=EmeraldSoft!30, fit=(n5)(n6)(n7)(ctrlBotPad), inner sep=4.5pt, label={[font=\scriptsize\bfseries\color{EmeraldDeep}, yshift=-1pt]below:Neon 协同跟踪控制层：\texttt{ESO-CBF-CT}（扩张状态观测器 + 解析控制障碍函数协同跟踪）}] {};
     \end{scope}
 
     % 箭头连接
@@ -283,93 +460,129 @@ Gemini 4 Neon 方案（\texttt{multi-unmanned-sim-neon}）立足 \emph{Automatic
     \draw[arr] (n5) -- (n6);
     \draw[arr] (n6) -- (n7);
     \draw[arr] (n7) -- (n8);
-    \draw[arr] (n8.north) -- node[right, font=\scriptsize\color{CoralDeep}] {位姿反馈} (n1.south);
+    \draw[arr, draw=CoralDeep] (n8.north) -- node[right, font=\scriptsize\color{CoralDeep}] {位姿反馈} (n1.south);
     \draw[arr, draw=EmeraldDeep] (n8.south) -- ++(0,-4.8mm) -| node[pos=0.22, below, font=\scriptsize\color{EmeraldDeep}] {速度 $(u_i,r_i)$ 与推力 $(\tau_u,\tau_r)$} (n7.south);
   \end{tikzpicture}
   }
-  \caption{Gemini 4 Neon 原创算法 \texttt{MC-IMM-KLA + ESO-CBF-CT} 信息估计与安全跟踪控制闭环彩色流程图}
+  \caption{Gemini 4 Neon 原创算法 \texttt{MC-IMM-KLA + ESO-CBF-CT} 信息估计与安全跟踪控制彩色闭环流程图}
   \label{fig:neon_algo}
 \end{figure}
 
-\noindent\textbf{1）\texttt{MC-IMM-KLA} 协同定位核心数学机理：}
-每个节点并行运行匀速（CV）与左右协调转弯（CT-L/CT-R，$\pm 0.21\text{\,rad/s}$）三组运动学模型，经马尔可夫转移矩阵 $\bm{\Pi}$ 完成交互混合后在信息空间执行鲁棒量测更新。针对海杂波多径引起的重尾非高斯脉冲野值，基于最大相关熵准则（MCC）计算高斯核抗差权值与局部信息增量：
+\noindent\textbf{1）三模式交互多模型与自适应最大相关熵信息更新（\texttt{MC-IMM}）：}
+各节点并行维护匀速（CV）与左右协调转弯（CT-L/CT-R，$\pm 0.21\text{\,rad/s}$）三组动力学模型，按马尔可夫转移矩阵 $\bm{\Pi}$ 实时混合状态与协方差，使系统在目标突遇急转弯时迅速抬升对应转弯模式概率 $\mu_{i,m}(k)$，从机理上根除传统单 CV 模型（\texttt{D-EKF}）的拐点相位滞后。当节点获得有效极坐标量测时，在信息空间 $(\bm{\Omega}_{i,m}=\bm{P}_{i,m}^{-1},\,\bm{q}_{i,m}=\bm{\Omega}_{i,m}\hat{\bm{x}}_{i,m})$ 引入最大相关熵准则（MCC）高斯核鲁棒权值：
 \begin{align}
   L_{i,m}(k) &= \exp\!\left(-\frac{\bm{e}_{i,m}^\top \bm{S}_{i,m}^{-1} \bm{e}_{i,m}}{2\sigma_c^2}\right), \nonumber \\
   \delta\bm{\Omega}_{i,m} &= L_{i,m}\,\bm{H}_{i,m}^\top \bm{R}_0^{-1}\bm{H}_{i,m}, \qquad
   \delta\bm{q}_{i,m} = L_{i,m}\,\bm{H}_{i,m}^\top \bm{R}_0^{-1}\!\big(\bm{e}_{i,m}+\bm{H}_{i,m}\hat{\bm{x}}_{i,m}^-\big)
 \end{align}
-正常高斯量测保持 $L_{i,m}\approx 1$ 以维持最优滤波精度，而 $6\sigma\text{--}10\sigma$ 离群脉冲自动衰减至 $L_{i,m}\to 0$（实测脉冲抑制率达 \textbf{99.5\%}）。随后在动态切换图 $\mathcal{G}(t)$ 上执行 2 轮空海视距加权 Kullback--Leibler 信息一致性融合（HCMCI/KLA）：
+其中自适应核宽 $\sigma_c$ 在常规高斯噪声区保留 $L_{i,m}\approx 1$ 的最优 Fisher 信息效率，而在遭遇 $6\sigma\text{--}10\sigma$ 海杂波脉冲离群野值时自动令 $L_{i,m}\to 0$，实测离群野值抑制率稳定高于 \textbf{99.4\%}；若单节点长期处于岛礁盲区失锁，核宽自适应展宽以确保出岛瞬间快速重捕。
+
+\noindent\textbf{2）空海视距加权 Kullback--Leibler 信息一致性（\texttt{KLA/HCMCI}）：}
+在动态切换通信图 $\mathcal{G}(t)$ 上，节点先聚合 1 跳内高置信邻域量测信息，再执行 2 轮基于 Kullback--Leibler 散度平均（KLA）的概率密度一致性融合：
 \begin{equation}
   \bm{\Omega}_{i,m}^{(l+1)} = \sum_{j\in\mathcal{N}_i(t)\cup\{i\}} \pi_{ij}(t)\,\bm{\Omega}_{j,m}^{(l)}, \qquad
   \bm{q}_{i,m}^{(l+1)} = \sum_{j\in\mathcal{N}_i(t)\cup\{i\}} \pi_{ij}(t)\,\bm{q}_{j,m}^{(l)}
 \end{equation}
-拥有高空无遮挡视距的 5 架 UAV 凭借高 Fisher 信息量自动获得更高 KLA 路由权重，使被岛礁山体遮挡的水面 USV 在 1--2 跳内实时继承高精度目标后验分布与 $2\sigma$ 不确定性椭圆包络。
+权重 $\pi_{ij}(t)$ 依据节点局部 Fisher 信息增益与高空无人机视距置信度动态分配，使巡航于 66--80\,m 高空的 5 架 UAV 成为天然空海信息枢纽，在 1--2 跳内将无遮挡目标后验精确注入受岛礁山体阻挡的水面 USV 编组，同时通过对称 Jacobi 分解实时计算通信图拉普拉斯代数连通度 $\lambda_2(\bm{L})$ 反馈至 HUD。
 
-\noindent\textbf{2）\texttt{ESO-CBF-CT} 协同跟踪与安全避障机理：}
-面向欠驱动 3-DOF Fossen 无人艇，纵荡与艏摇通道分别构造二阶扩张状态观测器（ESO）将多向海浪、海流与未建模水动力集总为扩张状态 $\hat{d}_{u,i},\hat{d}_{r,i}$ 并直接前馈抵消；导引层引入 IMM 等效转弯率 $\hat{\omega}_T$ 与目标速度前馈以消除机动拐点滞后；安全层构造光滑岛礁与邻艇控制障碍函数 $h_k(\bm{p}_i)=\|\bm{p}_i-\bm{c}_k\|^2-R_{\text{safe},k}^2\ge 0$，通过解析最小偏离二次规划（CBF-QP）实时投影名义速度：
+\noindent\textbf{3）非线性扩张状态观测器抗扰与解析 CBF-QP 安全滤波（\texttt{ESO-CBF-CT}）：}
+对每艘 USV 的纵荡与艏摇通道设计二阶扩张状态观测器（ESO）：
+\begin{equation}
+  \dot{\hat{u}}_i = \hat{d}_{u,i} + m_{11}^{-1}\tau_{u,i} - \beta_{1u}(\hat{u}_i - u_i), \qquad
+  \dot{\hat{d}}_{u,i} = -\beta_{2u}(\hat{u}_i - u_i)
+\end{equation}
+同理构造艏摇观测器 $(\hat{r}_i,\hat{d}_{r,i})$，在推力控制律中直接前馈抵消海浪/洋流集总扰动；导引层利用 \texttt{MC-IMM-KLA} 输出的目标速度 $\hat{\bm{v}}_T$ 与等效转弯率 $\hat{\omega}_T$ 生成曲率前瞻合围速度 $\bm{v}_{\text{nom},i}$；安全层针对所有海岛轮廓与邻艇构建光滑控制障碍函数 $h_k(\bm{p}_i)=\|\bm{p}_i-\bm{c}_k\|^2-R_{\text{safe},k}^2\ge 0$，通过解析最小偏离二次规划（CBF-QP）实时投影安全速度：
 \begin{equation}
   \bm{v}_i^* = \arg\min_{\bm{v}}\frac{1}{2}\|\bm{v}-\bm{v}_{\text{nom},i}\|^2 \quad \text{s.t.}\quad \nabla h_k(\bm{p}_i)^\top \bm{v} + \alpha_{\text{cbf}} h_k(\bm{p}_i) \ge 0
 \end{equation}
-令无人艇贴近岛礁岬角时沿安全切线顺滑绕行，彻底避免经典人工势场（APF）的近岸减速振荡。同时在 15 节点无向拉普拉斯矩阵上通过对称 Jacobi 分解实时解算代数连通度 $\lambda_2(\bm{L})$，直接驱动前端算法机理遥测面板。
+保证海岛与艇间安全集合的前向不变性，使无人艇在贴近海岛岬角时沿安全切线顺滑绕行，彻底取代传统人工势场（APF）的近岸停滞与往复振荡。
 
-% ==================== 四、写实三维海空视景与均衡人机界面 ====================
-\section{高写实海空三维建模、稳浪动力学与均衡 HUD 架构}
+% ==================== 五、双项目三维建模与海空实景对比 ====================
+\section{双项目三维海空实景、装备建模与稳浪物理深度对比}
 
-Gemini 4 Neon 版本在视觉表现与交互人机工程上围绕“电影级航拍质感”与“零学习成本指挥台”实施了多轮精细打磨（图~\ref{fig:neon_details}）：
-
-\begin{itemize}
-  \item \textbf{工业 CAD 级三维装备重构}：对照多视角参考图，水面无人艇重构为\textbf{10 站位双断级深 V 外飘滑行艇体}，配备贴合舷线的橡胶防撞护舷、琥珀/电光青双水线饰条、防滑尾甲板与系缆桩、多面体内倾隐身舰桥、三孔径稳定光电球云台、后掠翼型旋转 X 波段雷达桅杆及双喷水推进喷口；空中四旋翼重构为六边形深海蓝折面机壳、冷白侧整流罩、可见铜线定子环的 CNC 无刷电机、曲面翼型双叶螺旋桨、四球减震三轴前下光电吊舱与曲面碳纤起落架。
-  \item \textbf{写实海岛地貌与 5 点船长惯性稳浪}：群岛地形结合高解析度海蚀崖网格与 4 层碎裂岩石/石灰岩层理着色，通过 4 批 \texttt{InstancedMesh} 渲染 \textbf{1\,350 株三层错落海岛松柏、1\,150 丛多瓣阔叶灌木与 480 块潮间湿润玄武岩礁石}，配 512$\times$512 真实水深图驱动深海钴蓝 $\to$ 翡翠浅滩 $\to$ 海岸拍岸白沫与无缝晴空流云。物理姿态层面采用\textbf{艇艏/艇中/艇艉/左右舷 5 点水线空间均值 + 一阶转动惯量低通阻尼}，将 USV 纵摇 RMS 稳控在 \textbf{1.29$^\circ$}、横摇 RMS 稳控在 \textbf{2.32$^\circ$}，乘浪沉稳自然；全景与高空视角内置约 $2^\circ/\text{s}$ 的电影级自动环绕跟拍运镜，并支持任意鼠标拖拽立即无感礼让。
-  \item \textbf{左右均衡“图标+中文”飞行指挥台与 HiDPI 双曲线}：突破纯图标难以盲猜的交互障碍，采用\textbf{左上任务操控与算法机理栏 + 右上核心指标与双曲线栏 + 正下方居中视角/图层/导出坞}的对称布局，全部按钮均配以定制细线 SVG 图标与精炼中文标签，1920$\times$1080 净视口占比达 \textbf{80.1\%}（1366$\times$768 达 \textbf{76.3\%}）。两张原生 HiDPI Canvas 2D 曲线图集成保单调样条、双通道辉光、45$^\circ$ 斜纹优势夹层带、突发工况事件幕布、磁吸十字探针与高清 Lightbox 4$\times$ 导图弹窗（图~\ref{fig:neon_charts}）。
-\end{itemize}
+两套系统均依托 Three.js 自定义 GLSL 着色器与程序化几何构建晴空近海多岛礁实景，但在海洋水体光学层次、工业装备精细度、海岛植被地貌及船体乘浪动力学表现上各具特点，图~\ref{fig:dual_models} 给出了两套平台在无人艇、四旋翼无人机与近海岛礁三个核心对象上的同视角近景实拍对比。
 
 \begin{figure}[H]
   \centering
   \begin{subfigure}[b]{0.322\textwidth}
+    \includegraphics[width=\textwidth]{screenshots/m4_model_usv.png}
+    \caption{M4：USV 与海面近景}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.322\textwidth}
+    \includegraphics[width=\textwidth]{screenshots/m4_model_uav.png}
+    \caption{M4：四旋翼 UAV 近景}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.322\textwidth}
+    \includegraphics[width=\textwidth]{screenshots/m4_scene_island.png}
+    \caption{M4：近海海岛与浅滩}
+  \end{subfigure}\\[0.55em]
+  \begin{subfigure}[b]{0.322\textwidth}
     \includegraphics[width=\textwidth]{screenshots/closeup_usv.png}
-    \caption{10 站位双断级 USV 与蕾丝双尾波}
+    \caption{Neon：10 站位双断级 USV 与蕾丝尾波}
   \end{subfigure}\hfill
   \begin{subfigure}[b]{0.322\textwidth}
     \includegraphics[width=\textwidth]{screenshots/closeup_uav.png}
-    \caption{工业四旋翼 UAV 与渐隐空中航迹}
+    \caption{Neon：工业四旋翼 UAV 与渐隐航迹}
   \end{subfigure}\hfill
   \begin{subfigure}[b]{0.322\textwidth}
     \includegraphics[width=\textwidth]{screenshots/closeup_island.png}
-    \caption{三层松柏海岛、湿礁与翡翠浅滩}
+    \caption{Neon：三层松柏海岛、湿礁与翡翠浅滩}
   \end{subfigure}
-  \caption{Gemini 4 Neon 版本三维无人装备与近海群岛地貌近景实拍特写}
-  \label{fig:neon_details}
+  \caption{MiniMax M4（上排）与 Gemini 4 Neon（下排）三维无人装备及近海群岛渲染实拍对比}
+  \label{fig:dual_models}
 \end{figure}
+
+对比两排近景实拍可见两套三维引擎的关键工艺差异与 Neon 版本的精修亮点：
+\begin{enumerate}
+  \item \textbf{水面无人艇（USV）与 5 点船长惯性稳浪}：MiniMax M4 版本构建了带前甲板护栏与白色上层建筑的细长艇体，并结合实时波高采样随动；Gemini 4 Neon 版本严格呼应三视图重构了\textbf{10 站位双断级深 V 外飘滑行艇体}，增设贴合舷线的橡胶防撞护舷、琥珀/电光青双水线饰条、多面体内倾隐身舰桥、三孔径稳定光电球云台、后掠翼型旋转 X 波段雷达与双喷水推进喷口。在乘浪姿态上，Neon 采用\textbf{艇艏/艇中/艇艉/左右舷 5 点水线空间均值滤波 + 一阶转动惯量低通阻尼}（$\tau_y=0.24\text{\,s},\,\tau_\theta=0.32\text{\,s},\,\tau_\phi=0.38\text{\,s}$），物理滤除短波高频碎浪抖动，30\,s 实测纵摇 RMS 仅 \textbf{1.29$^\circ$}（峰值 3.27$^\circ$）、横摇 RMS 仅 \textbf{2.32$^\circ$}（峰值 4.99$^\circ$），呈现出沉稳厚重的实艇航行质感，并拖曳由程序化 FBM 噪声驱动的蕾丝泡沫双 Kelvin V 形尾波与螺旋桨尾流。
+  \item \textbf{空中四旋翼无人机（UAV）与渐隐航迹}：两套系统均实现了碳纤机臂、起落架、高速旋转桨盘模糊与底部光电吊舱。Gemini 4 Neon 进一步精修了六边形折面深海蓝机壳、冷白切角侧整流罩、可见铜线定子环的 CNC 无刷电机、曲面翼型双叶螺旋桨、四球减震三轴吊舱及前翘曲面碳纤起落架，并在高空拖曳自然渐隐的冰青丝绸质感航迹带。
+  \item \textbf{近海群岛地貌与海天渲染}：MiniMax M4 采用低矮岛坡与草地/岩面贴图，远海细波在高频处略现规则纹理；Gemini 4 Neon 采用\textbf{118$\times$128 极坐标径向分级海洋网格 + 5 分量共享 Gerstner 波 + 512$\times$512 真实水深纹理}，远海平滑衰减杜绝摩尔纹并与晴空域扭曲流云无缝融天；岛屿由高解析度海蚀崖网格与 4 层碎裂岩石/石灰岩层理着色器打造，通过 4 批 \texttt{InstancedMesh} 渲染 \textbf{1\,350 株三层错落海岛松柏、1\,150 丛多瓣阔叶海岸灌木与 480 块潮间带湿润玄武岩礁石}，在 1920$\times$1080 下依然稳锁 \textbf{60.2\,FPS}。
+\end{enumerate}
+
+% ==================== 六、双项目旗舰级 HiDPI 曲线图对比 ====================
+\section{双项目旗舰级 HiDPI 实时误差对比曲线与交互检视对比}
+
+两套平台均放弃了普通图表库的默认模板，从零手写了适配 \texttt{window.devicePixelRatio} 的原生 Canvas 2D 实时遥测曲线渲染管线。图~\ref{fig:dual_charts} 展示了 MiniMax M4 与 Gemini 4 Neon 在常规侧栏悬停态及大屏放大检视弹窗（Lightbox）下的实拍对比。
 
 \begin{figure}[H]
   \centering
-  \begin{subfigure}[b]{0.265\textwidth}
+  \begin{subfigure}[b]{0.27\textwidth}
+    \includegraphics[width=\textwidth]{screenshots/m4_chart_loc.png}
+    \caption{M4：侧栏定位误差曲线特写}
+  \end{subfigure}\hspace{1.2em}
+  \begin{subfigure}[b]{0.62\textwidth}
+    \includegraphics[width=\textwidth]{screenshots/m4_chart_zoom.png}
+    \caption{M4：定位误差放大检视模态视图（支持滚轮缩放与平移）}
+  \end{subfigure}\\[0.55em]
+  \begin{subfigure}[b]{0.27\textwidth}
     \includegraphics[width=\textwidth]{screenshots/chart_panel_hover.png}
-    \caption{双曲线悬停探针与优势夹层带}
-  \end{subfigure}\hspace{1.4em}
-  \begin{subfigure}[b]{0.61\textwidth}
+    \caption{Neon：双曲线磁吸探针与优势带}
+  \end{subfigure}\hspace{1.2em}
+  \begin{subfigure}[b]{0.62\textwidth}
     \includegraphics[width=\textwidth]{screenshots/chart_lightbox.png}
-    \caption{高清大屏检视台（Lightbox，支持暂停细查与 4$\times$ DPI 论文级导图）}
+    \caption{Neon：高清大屏检视台（Lightbox，支持悬停细查与 4$\times$ DPI 论文级导图）}
   \end{subfigure}
-  \caption{旗舰级原生 HiDPI Canvas 2D 航天遥测双轨实时误差对比曲线与高清检视弹窗}
-  \label{fig:neon_charts}
+  \caption{MiniMax M4（上排）与 Gemini 4 Neon（下排）旗舰级 HiDPI 实时误差对比曲线与大屏检视台对比}
+  \label{fig:dual_charts}
 \end{figure}
 
-% ==================== 五、定量验收与总结 ====================
-\section{双轨闭环定量验收与综合结论}
+两套曲线引擎均完整实现了航天遥测级核心视觉规范：（1）Fritsch--Carlson 单调三次样条杜绝过冲负值；（2）自研轨采用电光青至冰晶蓝发光渐变实线与平滑垂直面积填充，基准轨采用暖珊瑚橙高对比虚线；（3）双轨夹层绘制半透明青翠渐变优势增益差值带（Neon 版额外叠加 45$^\circ$ 细斜纹增强对比层次）；（4）通信拒止、拓扑切换与强遮挡爆发时在时间轴实时绘制琥珀/微红竖向事件幕布与微型顶部标签；（5）Y 轴阻尼平滑 Lerp 自适应缩放，前沿生长点绘制 60\,FPS 双层呼吸信标与自动避碰磁吸数值胶囊，并支持鼠标磁吸十字探针悬浮卡片与一键导出 4$\times$ DPI 论文级高清 PNG 及 CSV 原始数据。
 
-在确定性无头验证脚本（\texttt{scripts/verify\_sim.ts}，固定步长 $\Delta t=0.02\text{\,s}$，确定性种子 \texttt{20260601}）下，对 Gemini 4 Neon 版本的两类严苛评估场景进行了完整闭环实测，并与 MiniMax M4 版本的 240\,s 验证基准一并汇总于表~\ref{tab:quant_results}。
+% ==================== 七、双轨闭环定量验收与综合结论 ====================
+\section{双轨闭环定量验收与综合工程结论}
+
+在各自确定性无头验证脚本下，两套平台均完成了含岛礁遮挡、拓扑切换、通信拒止与重尾脉冲野值的完整周期双轨同屏影子闭环定量测试，核心实测数据汇总如表~\ref{tab:quant_results} 所示。
 
 \begin{table}[H]
   \centering
-  \caption{双项目确定性双轨闭环定量验收汇总对比}
+  \caption{MiniMax M4 与 Gemini 4 Neon 确定性双轨闭环定量验收实测汇总}
   \label{tab:quant_results}
   \footnotesize
   \renewcommand{\arraystretch}{1.16}
   \begin{tabularx}{\textwidth}{l c c c Y}
     \toprule
     \rowcolor{OceanDeep}
-    \color{white}\textbf{项目版本与测试工况} & \color{white}\textbf{时长 / 步数} & \color{white}\textbf{定位提升（$>30\%$）} & \color{white}\textbf{跟踪提升（$>20\%$）} & \color{white}\textbf{核心特征指标} \\
+    \color{white}\textbf{项目版本与测试工况} & \color{white}\textbf{时长 / 步数} & \color{white}\textbf{定位提升（$>30\%$）} & \color{white}\textbf{跟踪提升（$>20\%$）} & \color{white}\textbf{核心运行与算法指标} \\
     \midrule
     MiniMax M4（综合 240\,s） & 240\,s / 12\,000 步 & \textbf{+34.45\%}（0.71 $\to$ 0.46\,m） & \textbf{+33.96\%}（1.82 $\to$ 1.20\,m） & 9.6$\times$ 实时 / 10\,615 参数 \\
     \rowcolor{CyanSoft!65}
@@ -380,6 +593,11 @@ Gemini 4 Neon 版本在视觉表现与交互人机工程上围绕“电影级航
   \end{tabularx}
 \end{table}
 
-综合全链路实践与定量实测可见：两套开源平台均圆满实现了近海复杂多岛礁环境下海空跨域多无人集群协同定位（提升 $>30\%$）与协同跟踪（提升 $>20\%$）的闭环仿真与 Tauri 2 Windows 独立封装，完整保留了各自鲜明的算法机理特色——MiniMax M4 展示了“滤波 + 离线轻量网络残差学习”的混合路径，而 Gemini 4 Neon 则以“纯解析多模型相关熵信息一致性 + 扩张状态观测器与安全控制障碍函数”展现出更高的定位提升幅度、百倍级实时解算裕度以及 60\,FPS 满帧的工业级三维与均衡人机交互品质。在\textbf{时间（约 3 小时 vs. 一整晚）、成本（Pro 周额度 8\% vs. 119 元档周额度耗尽）与最终工程质量}三个维度上，Gemini 4 Neon 实现了对 MiniMax M4 的全面超越，为复杂多智能体仿真上位机的高效智能协同开发树立了标杆范式。
+综合两版提示词设计、两套底层算法架构、三维实景对比截图与定量验收实测，可以得出以下三点核心工程结论：
+\begin{enumerate}
+  \item \textbf{双模型综合效能结论}：在同等高难度桌面端三维控制仿真上位机研发任务中，\textbf{Gemini 4 Neon 在时间（约 3 小时 vs. 一整晚）、成本（Pro 周额度 8\% vs. 119 元档周额度耗尽）与交付质量三个维度上全面超越 MiniMax M4}。MiniMax M4 在长链路复杂工程中响应偏慢、反复修改轮次较多且额度消耗极快；而 Gemini 4 Neon 展现出极高的全栈架构洞察力、并行工程推进效率与多轮精准精修能力。
+  \item \textbf{双技术路线机理互补价值}：MiniMax M4 构建的“信息形式 $H_\infty$ + 离线 Bi-LSTM + DSC/Fire-NN/RFF”验证了轻量级神经网络在前端零依赖实时推理中的工程可行性；Gemini 4 Neon 原创的“\texttt{MC-IMM-KLA + ESO-CBF-CT}”则证明了纯解析信息论一致性与安全控制障碍函数在不依赖离线样本分布的前提下，能够取得更大幅度的定位抗差增益（\textbf{+61.03\%}）与百倍级实时解算裕度（单步 0.11\,ms）。
+  \item \textbf{提示词工程与桌面端交付启示}：同为 Gemini 4 Neon 撰写的两版提示词表明，对于具备高阶推理与审美上限的新一代模型，减少微观组件与模板式约束、转向“目标导向 + 机理自主原创 + 零冗余美学原则 + 多轮艺术总监自检”的提示词范式，能更充分释放其在算法原创性、工业级三维建模、稳浪动力学、左右均衡“图标+中文”人机界面与 Tauri 2 原生桌面封装上的综合上限，为复杂多无人系统仿真平台的高效智能研发树立了清晰标杆。
+\end{enumerate}
 
 \end{document}
