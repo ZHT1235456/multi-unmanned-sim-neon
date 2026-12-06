@@ -1,0 +1,17 @@
+[package]
+name = "multi_unmanned_sim"
+version = "1.0.0"
+description = "Multi-Unmanned System Intelligent Cooperative Adaptive Localization and Tracking Simulation Platform"
+edition = "2021"
+
+[lib]
+name = "multi_unmanned_sim_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

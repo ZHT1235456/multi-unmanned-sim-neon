@@ -1,0 +1,23 @@
+{
+  "name": "multi-unmanned-sim",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "verify:sim": "node --experimental-strip-types scripts/verify_sim.ts"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.4.0",
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.4.0",
+    "@types/three": "^0.174.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.2"
+  }
+}

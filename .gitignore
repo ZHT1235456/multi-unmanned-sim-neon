@@ -1,0 +1,24 @@
+# Dependencies & Build Artifacts
+node_modules/
+dist/
+src-tauri/target/
+
+# Confidential local reference directory (STRICTLY EXCLUDED)
+项目文件/
+本项目的提示词.md
+
+# LaTeX intermediate files
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.nav
+*.snm
+
+# OS / Editor noise
+.DS_Store
+Thumbs.db
+.vscode/

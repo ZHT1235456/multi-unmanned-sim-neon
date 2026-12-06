@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>多无人系统智能协同自适应定位与跟踪仿真平台</title>
+    <link rel="icon" type="image/png" href="/app-mark.png" />
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #041024;
+        color: #eaf6ff;
+        user-select: none;
+        -webkit-user-select: none;
+        font-family: "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+      }
+      #boot-curtain {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        background: radial-gradient(ellipse at 50% 42%, #0a2448 0%, #041024 68%, #020916 100%);
+        transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease;
+      }
+      #boot-curtain.hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .boot-emblem {
+        width: 72px;
+        height: 72px;
+        border-radius: 16px;
+        box-shadow: 0 0 42px rgba(0, 229, 255, 0.28);
+        animation: bootPulse 1.8s ease-in-out infinite;
+      }
+      .boot-title {
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        color: #dff5ff;
+      }
+      .boot-bar {
+        width: 220px;
+        height: 2px;
+        background: rgba(0, 229, 255, 0.16);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      .boot-bar-fill {
+        width: 42%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, #00e5ff, #80f4ff, transparent);
+        animation: bootSweep 1.1s linear infinite;
+      }
+      @keyframes bootPulse {
+        0%, 100% { transform: scale(1); opacity: 0.92; }
+        50% { transform: scale(1.04); opacity: 1; }
+      }
+      @keyframes bootSweep {
+        0% { transform: translateX(-110%); }
+        100% { transform: translateX(310%); }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="boot-curtain" aria-label="系统启动中">
+      <img class="boot-emblem" src="/app-mark.png" alt="" />
+      <div class="boot-title">多无人系统智能协同自适应定位与跟踪仿真平台</div>
+      <div class="boot-bar"><div class="boot-bar-fill"></div></div>
+    </div>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
