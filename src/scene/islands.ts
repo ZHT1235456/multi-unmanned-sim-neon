@@ -183,53 +183,61 @@ export function createArchipelagoGroup(): THREE.Group {
 
         float slope = clamp(N.y, 0.0, 1.0);
 
-        // Documentary sunlit coastal archipelago biome palette (faithful to islands_terrain.png)
-        vec3 cSeabed     = vec3(0.05, 0.28, 0.34);
-        vec3 cWetBasalt  = vec3(0.13, 0.13, 0.14);
-        vec3 cCoveSand   = vec3(0.80, 0.74, 0.60);
-        vec3 cDarkCliff  = vec3(0.32, 0.29, 0.25);
-        vec3 cWarmCliff  = vec3(0.72, 0.64, 0.51);
-        vec3 cSunLimestone = vec3(0.82, 0.75, 0.61);
-        vec3 cMeadow     = vec3(0.42, 0.56, 0.20);
-        vec3 cPineFloor  = vec3(0.15, 0.30, 0.13);
-        vec3 cOliveTurf  = vec3(0.54, 0.64, 0.24);
+        // Documentary sunlit coastal archipelago biome palette (luminous sandy beaches + sunlit granite + lush emerald)
+        vec3 cSeabed       = vec3(0.14, 0.44, 0.48);
+        vec3 cWetSand      = vec3(0.68, 0.61, 0.47);
+        vec3 cDryBeachSand = vec3(0.87, 0.81, 0.67);
+        vec3 cDarkCliff    = vec3(0.48, 0.44, 0.38);
+        vec3 cWarmCliff    = vec3(0.76, 0.70, 0.58);
+        vec3 cSunLimestone = vec3(0.86, 0.80, 0.68);
+        vec3 cMeadow       = vec3(0.40, 0.56, 0.20);
+        vec3 cPineFloor    = vec3(0.16, 0.33, 0.14);
+        vec3 cOliveTurf    = vec3(0.54, 0.65, 0.24);
 
-        // 1. Fractured weathered cliff face with sunlit warm limestone bands
+        // 1. Sunlit weathered coastal granite & limestone cliff faces
         vec3 rockCol = mix(cDarkCliff, cWarmCliff, clamp(strata * 0.52 + nCrag * 0.55, 0.0, 1.0));
-        rockCol = mix(rockCol, cSunLimestone, smoothstep(0.62, 0.92, nCrag * strata) * 0.45);
-        rockCol *= (0.78 + 0.38 * nFine);
+        rockCol = mix(rockCol, cSunLimestone, smoothstep(0.55, 0.88, nCrag * strata) * 0.48);
+        rockCol *= (0.84 + 0.30 * nFine);
 
-        // 2. Layered lush coastal meadow & deep pine understory on gentler slopes
+        // 2. Layered lush coastal meadow & deep pine understory above beach/rock belt
         vec3 vegCol = mix(cPineFloor, cMeadow, clamp(nMacro * 0.85 + nFine * 0.25, 0.0, 1.0));
-        vegCol = mix(vegCol, cOliveTurf, smoothstep(0.52, 0.86, nRock) * smoothstep(4.0, 20.0, h) * 0.58);
+        vegCol = mix(vegCol, cOliveTurf, smoothstep(0.50, 0.85, nRock) * smoothstep(4.2, 20.0, h) * 0.58);
 
-        float vegMask = smoothstep(0.60, 0.79, slope + (nMacro - 0.5) * 0.18) * smoothstep(2.4, 5.2, h);
+        float vegMask = smoothstep(0.62, 0.80, slope + (nMacro - 0.5) * 0.16) * smoothstep(3.1, 6.0, h);
         vec3 albedo = mix(rockCol, vegCol, vegMask);
 
-        // 3. Wet glossy basalt tidal rock belt + warm sandy coves
-        float wetMask = 1.0 - smoothstep(0.15, 2.5 + nRock * 0.95, h);
-        float sandPocket = smoothstep(0.84, 0.95, baseN.y) * smoothstep(-0.5, 1.8, h) * (1.0 - smoothstep(1.9, 3.8, h));
-        albedo = mix(albedo, cCoveSand * (0.88 + 0.22 * nFine), sandPocket * 0.88);
-        albedo = mix(albedo, cWetBasalt * (0.74 + 0.38 * nFine), wetMask * (1.0 - sandPocket * 0.75) * 0.90);
-        if (h < -0.7) {
-          albedo = mix(albedo, cSeabed, smoothstep(-0.7, -4.2, h));
+        // 3. Bright sunlit sandy beach belt around coastal coves & gently sloping shorelines!
+        float beachElev = smoothstep(-1.4, 0.2, h) * (1.0 - smoothstep(2.6, 5.0 + nMacro * 1.4, h));
+        float beachSlope = smoothstep(0.54, 0.78, baseN.y + (nMacro - 0.5) * 0.22);
+        float beachMask = beachElev * beachSlope;
+        float wetWash = 1.0 - smoothstep(0.05, 1.25 + nFine * 0.35, h);
+        vec3 sandCol = mix(cDryBeachSand, cWetSand, wetWash * 0.72) * (0.90 + 0.18 * nFine);
+
+        albedo = mix(albedo, sandCol, clamp(beachMask * 0.96, 0.0, 0.96));
+        // Subtle damp rock sheen right at waterline on steep rocky headlands (warm dark granite, never muddy black)
+        float rockWetMask = (1.0 - smoothstep(0.1, 1.65 + nRock * 0.6, h)) * (1.0 - beachMask);
+        albedo = mix(albedo, cDarkCliff * 0.76, rockWetMask * 0.65);
+
+        if (h < -0.5) {
+          albedo = mix(albedo, cSeabed, smoothstep(-0.5, -3.8, h));
         }
 
-        // 4. Crisp sunlit lighting, crevice AO, cool azure sky bounce & wet rock specular sheen
+        // 4. Crisp sunlit lighting, crevice AO, cool azure sky bounce & subtle wet-sand/waterline shimmer
         vec3 V = normalize(cameraPosition - vWorldPos);
         float ndotl = max(dot(N, uSunDir), 0.0);
-        float creviceAO = clamp(0.62 + 0.38 * nCrag * 0.7 + 0.25 * nMacro, 0.52, 1.0);
+        float creviceAO = clamp(0.68 + 0.32 * nCrag * 0.65 + 0.22 * nMacro, 0.58, 1.0);
 
-        vec3 sunCol = vec3(1.22, 1.14, 0.98);
-        vec3 skyFill = vec3(0.44, 0.64, 0.84) * (0.5 + 0.5 * N.y);
-        vec3 oceanBounce = vec3(0.12, 0.38, 0.46) * max(0.0, -N.y * 0.35 + 0.32) * (1.0 - smoothstep(0.0, 12.0, h));
+        vec3 sunCol = vec3(1.24, 1.16, 1.00);
+        vec3 skyFill = vec3(0.46, 0.66, 0.86) * (0.5 + 0.5 * N.y);
+        vec3 oceanBounce = vec3(0.14, 0.42, 0.48) * max(0.0, -N.y * 0.35 + 0.34) * (1.0 - smoothstep(0.0, 12.0, h));
 
-        vec3 lit = albedo * (sunCol * ndotl * 1.08 + skyFill * 0.54 + oceanBounce * 0.34) * creviceAO;
+        vec3 lit = albedo * (sunCol * ndotl * 1.08 + skyFill * 0.56 + oceanBounce * 0.34) * creviceAO;
 
-        if (wetMask > 0.05) {
+        float specMask = max(wetWash * beachMask * 0.65, rockWetMask * 0.85);
+        if (specMask > 0.04) {
           vec3 H = normalize(uSunDir + V);
-          float spec = pow(max(dot(N, H), 0.0), 56.0) * wetMask * 0.48;
-          lit += vec3(0.96, 0.98, 1.0) * spec;
+          float spec = pow(max(dot(N, H), 0.0), 44.0) * specMask * 0.42;
+          lit += vec3(0.98, 0.97, 0.94) * spec;
         }
 
         // Seamless coastal atmospheric haze
@@ -437,9 +445,9 @@ export function createArchipelagoGroup(): THREE.Group {
     boulderInst.castShadow = true;
     boulderInst.receiveShadow = true;
 
-    const cR1 = new THREE.Color(0x28292b);
-    const cR2 = new THREE.Color(0x524c44);
-    const cR3 = new THREE.Color(0x70675a);
+    const cR1 = new THREE.Color(0x6e6559);
+    const cR2 = new THREE.Color(0x8e8372);
+    const cR3 = new THREE.Color(0xada18d);
 
     for (let k = 0; k < count; k++) {
       const b = boulderPlacements[k];
