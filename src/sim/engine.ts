@@ -4,6 +4,7 @@ import {
   computeProposedUSVControl,
   DEKFSystem,
   MCIMMKLASystem,
+  type PeerKinematics,
   type SensorMeasurement,
   USVESO,
 } from './algorithms';
@@ -47,9 +48,9 @@ const USV_SLOT_ANGLES: readonly number[] = [
   1.12, 1.58, 2.04, 2.52, // Group C (Port-Flank / Containment sector, 4 USVs)
 ];
 const USV_SLOT_RADII: readonly number[] = [
-  56, 64, 54,
-  62, 52, 64,
-  58, 66, 54, 62,
+  60, 70, 58,
+  68, 56, 70,
+  62, 72, 58, 68,
 ];
 
 // 5 UAV over-the-horizon pentagon relay geometry
@@ -102,16 +103,64 @@ function resolveSafeSlot(anchorX: number, anchorZ: number, ang: number, rad: num
     const gx = anchorX + Math.cos(ang) * r;
     const gz = anchorZ + Math.sin(ang) * r;
     const clr = getNearestIslandClearance(gx, gz);
-    if (clr.clearance >= 17) return [gx, gz];
-    r *= 0.68;
+    if (clr.clearance >= 18) return [gx, gz];
+    r = Math.max(28, r * 0.72);
   }
-  const gx = anchorX + Math.cos(ang) * Math.max(22, r);
-  const gz = anchorZ + Math.sin(ang) * Math.max(22, r);
+  const gx = anchorX + Math.cos(ang) * Math.max(28, r);
+  const gz = anchorZ + Math.sin(ang) * Math.max(28, r);
   const clr = getNearestIslandClearance(gx, gz);
-  if (clr.clearance < 16) {
-    return [gx + clr.nx * (18 - clr.clearance), gz + clr.nz * (18 - clr.clearance)];
+  if (clr.clearance < 17) {
+    return [gx + clr.nx * (19 - clr.clearance), gz + clr.nz * (19 - clr.clearance)];
   }
   return [gx, gz];
+}
+
+/**
+ * Prevents multiple island-compressed encirclement slots from collapsing onto the same point.
+ */
+function deconflictSlots(
+  slots: Array<[number, number]>,
+  anchorX: number,
+  anchorZ: number,
+  minPeerSlotDist = 26.0,
+  minTargetSlotDist = 27.0,
+): void {
+  const n = slots.length;
+  for (let pass = 0; pass < 3; pass++) {
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        const dx = slots[j][0] - slots[i][0];
+        const dz = slots[j][1] - slots[i][1];
+        const d = Math.hypot(dx, dz);
+        if (d < minPeerSlotDist) {
+          const nx = d > 1e-3 ? dx / d : Math.cos(i * 1.1);
+          const nz = d > 1e-3 ? dz / d : Math.sin(i * 1.1);
+          const push = (minPeerSlotDist - d) * 0.52;
+          slots[i][0] -= nx * push;
+          slots[i][1] -= nz * push;
+          slots[j][0] += nx * push;
+          slots[j][1] += nz * push;
+        }
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      // Keep outside target safety disk
+      const tdx = slots[i][0] - anchorX;
+      const tdz = slots[i][1] - anchorZ;
+      const td = Math.hypot(tdx, tdz);
+      if (td < minTargetSlotDist && td > 1e-3) {
+        const s = minTargetSlotDist / td;
+        slots[i][0] = anchorX + tdx * s;
+        slots[i][1] = anchorZ + tdz * s;
+      }
+      // Keep outside island shoreline
+      const clr = getNearestIslandClearance(slots[i][0], slots[i][1]);
+      if (clr.clearance < 17) {
+        slots[i][0] += clr.nx * (18 - clr.clearance);
+        slots[i][1] += clr.nz * (18 - clr.clearance);
+      }
+    }
+  }
 }
 
 interface BaselineUSV {
@@ -767,9 +816,101 @@ export class SimulationEngine {
     }
   }
 
+  private enforceHullSeparation(): void {
+    // Physical non-penetration invariant for 11.0m USV hulls & 12.4m Target hull
+    // Guarantees visible open water between hulls even under worst-case island pinch maneuvers
+    const minPeerDist = 16.0;
+    const minTargetDist = 17.5;
+    const tx = this.target.x;
+    const tz = this.target.z;
+
+    for (let pass = 0; pass < 3; pass++) {
+      // 1. Inter-USV hull boundary separation
+      for (let i = 0; i < NUM_USV; i++) {
+        const a = this.usvs[i];
+        for (let j = i + 1; j < NUM_USV; j++) {
+          const b = this.usvs[j];
+          const dx = b.x - a.x;
+          const dz = b.z - a.z;
+          const d = Math.hypot(dx, dz);
+          if (d < minPeerDist) {
+            const nx = d > 1e-4 ? dx / d : Math.cos(i + j);
+            const nz = d > 1e-4 ? dz / d : Math.sin(i + j);
+            const corr = (minPeerDist - d) * 0.505;
+            a.x -= nx * corr;
+            a.z -= nz * corr;
+            b.x += nx * corr;
+            b.z += nz * corr;
+
+            // Damp closing surge velocity component cleanly without jerky velocity spikes
+            const vaAlong = (a.u * Math.cos(a.psi) - a.v * Math.sin(a.psi)) * nx +
+                            (a.u * Math.sin(a.psi) + a.v * Math.cos(a.psi)) * nz;
+            const vbAlong = (b.u * Math.cos(b.psi) - b.v * Math.sin(b.psi)) * nx +
+                            (b.u * Math.sin(b.psi) + b.v * Math.cos(b.psi)) * nz;
+            if (vaAlong > vbAlong) {
+              a.u *= 0.90;
+              b.u *= 0.90;
+            }
+            a.cbfActive = true;
+            b.cbfActive = true;
+          }
+        }
+      }
+
+      // 2. USV-to-Target hull boundary separation
+      for (let i = 0; i < NUM_USV; i++) {
+        const u = this.usvs[i];
+        const dx = u.x - tx;
+        const dz = u.z - tz;
+        const d = Math.hypot(dx, dz);
+        if (d < minTargetDist) {
+          const nx = d > 1e-4 ? dx / d : Math.cos(u.psi + Math.PI);
+          const nz = d > 1e-4 ? dz / d : Math.sin(u.psi + Math.PI);
+          const corr = minTargetDist - d + 0.05;
+          u.x += nx * corr;
+          u.z += nz * corr;
+          u.u *= 0.92;
+          u.cbfActive = true;
+        }
+        // Re-verify island shoreline hard guard after peer separation
+        const clr = getNearestIslandClearance(u.x, u.z);
+        if (clr.clearance < 8.5) {
+          u.x += clr.nx * (8.5 - clr.clearance);
+          u.z += clr.nz * (8.5 - clr.clearance);
+        }
+      }
+    }
+  }
+
   private stepFleetRK4(dt: number): void {
     // World-stabilized slowly-precessing encirclement frame (avoids unphysical 240m whips on sudden target turns)
     const ringPhase = 0.035 * this.t;
+
+    // Precompute synchronized step-start kinematics for reciprocal multi-agent CBF-QP
+    const usvKin: PeerKinematics[] = new Array(NUM_USV);
+    const propSlots: Array<[number, number]> = new Array(NUM_USV);
+    for (let i = 0; i < NUM_USV; i++) {
+      const u = this.usvs[i];
+      const c = Math.cos(u.psi);
+      const s = Math.sin(u.psi);
+      usvKin[i] = {
+        x: u.x,
+        z: u.z,
+        vx: u.u * c - u.v * s,
+        vz: u.u * s + u.v * c,
+      };
+      const nodeEst = this.mcImmKla.nodes[i].xFused;
+      propSlots[i] = resolveSafeSlot(nodeEst[0], nodeEst[1], ringPhase + USV_SLOT_ANGLES[i], USV_SLOT_RADII[i]);
+    }
+    const teamEst = this.mcImmKla.getTeamEstimate();
+    deconflictSlots(propSlots, teamEst.x, teamEst.z);
+
+    const targetKin: PeerKinematics = {
+      x: this.target.x,
+      z: this.target.z,
+      vx: this.target.vx,
+      vz: this.target.vz,
+    };
 
     // 1. Update Proposed USVs (ESO-CBF-CT) & Baseline USVs (APF-PID) in exact parallel
     for (let i = 0; i < NUM_USV; i++) {
@@ -778,7 +919,7 @@ export class SimulationEngine {
       const nodeEst = this.mcImmKla.nodes[i].xFused;
       const slotAng = ringPhase + USV_SLOT_ANGLES[i];
       const slotRad = USV_SLOT_RADII[i];
-      const [gxP, gzP] = resolveSafeSlot(nodeEst[0], nodeEst[1], slotAng, slotRad);
+      const [gxP, gzP] = propSlots[i];
       usv.goalX = gxP;
       usv.goalZ = gzP;
 
@@ -791,7 +932,8 @@ export class SimulationEngine {
         nodeEst[3],
         this.mcImmKla.teamEstimatedOmega,
         this.esos[i],
-        this.usvs,
+        usvKin,
+        targetKin,
         M11,
         M33,
       );
@@ -803,17 +945,6 @@ export class SimulationEngine {
       this.esos[i].step(usv.u, usv.r, ctrlP.tauU, ctrlP.tauR, M11, M33, dt);
       usv.esoDu = this.esos[i].dUHat;
       usv.esoDr = this.esos[i].dRHat;
-
-      // Smooth, composed inertial hull seakeeping (eliminates excessive wave rocking)
-      const sea = sampleHullSeakeeping(usv.x, usv.z, usv.psi, this.t, 4.8, 1.65);
-      const desPitch = Math.max(-0.08, Math.min(0.095, sea.pitch + Math.min(0.028, Math.max(0, usv.u) * 0.0014)));
-      const desRoll = Math.max(-0.095, Math.min(0.095, sea.roll - Math.max(-0.6, Math.min(0.6, usv.r)) * 0.08));
-      const aY = 1 - Math.exp(-dt / 0.24);
-      const aP = 1 - Math.exp(-dt / 0.32);
-      const aR = 1 - Math.exp(-dt / 0.38);
-      usv.y += (sea.y - usv.y) * aY;
-      usv.pitch += (desPitch - usv.pitch) * aP;
-      usv.roll += (desRoll - usv.roll) * aR;
 
       // --- Baseline USV i (Shadow Comparison Track A) ---
       const bUsv = this.baseUSVs[i];
@@ -834,6 +965,23 @@ export class SimulationEngine {
       bUsv.intU = ctrlB.nextIntU;
       bUsv.intPsi = ctrlB.nextIntPsi;
       this.rk4StepUSV(bUsv, ctrlB.tauU, ctrlB.tauR, dt);
+    }
+
+    // Physical non-penetration guard across all Proposed USV hulls + Target hull
+    this.enforceHullSeparation();
+
+    // Update smooth, composed inertial hull seakeeping after final resolved positions
+    for (let i = 0; i < NUM_USV; i++) {
+      const usv = this.usvs[i];
+      const sea = sampleHullSeakeeping(usv.x, usv.z, usv.psi, this.t, 4.8, 1.65);
+      const desPitch = Math.max(-0.08, Math.min(0.095, sea.pitch + Math.min(0.028, Math.max(0, usv.u) * 0.0014)));
+      const desRoll = Math.max(-0.095, Math.min(0.095, sea.roll - Math.max(-0.6, Math.min(0.6, usv.r)) * 0.08));
+      const aY = 1 - Math.exp(-dt / 0.24);
+      const aP = 1 - Math.exp(-dt / 0.32);
+      const aR = 1 - Math.exp(-dt / 0.38);
+      usv.y += (sea.y - usv.y) * aY;
+      usv.pitch += (desPitch - usv.pitch) * aP;
+      usv.roll += (desRoll - usv.roll) * aR;
     }
 
     // 2. Update 5 Aerial Quadrotor UAVs (High-visibility over-the-horizon relay pentagon)

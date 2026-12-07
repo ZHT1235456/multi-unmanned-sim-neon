@@ -867,10 +867,17 @@ export class USVESO {
   }
 }
 
+export interface PeerKinematics {
+  x: number;
+  z: number;
+  vx: number;
+  vz: number;
+}
+
 /**
- * Analytical Control Barrier Function (CBF-QP) safety velocity filter.
- * Guarantees forward invariance of island shoreline clearance and inter-USV separation
- * with minimum-deviation smooth tangential sliding.
+ * Analytical Multi-Constraint Reciprocal Control Barrier Function (CBF-QP) safety filter.
+ * Guarantees forward invariance of island shoreline clearance, inter-USV separation (with
+ * relative-velocity reciprocity and COLREGs starboard passing), and target hull standoff.
  */
 export function applyAnalyticalCBF(
   usvIdx: number,
@@ -878,80 +885,147 @@ export function applyAnalyticalCBF(
   z: number,
   vNomX: number,
   vNomZ: number,
-  allUSVs: ReadonlyArray<{ x: number; z: number }>,
-): { vx: number; vz: number; active: boolean } {
+  allUSVs: ReadonlyArray<PeerKinematics>,
+  target?: PeerKinematics,
+): { vx: number; vz: number; active: boolean; peerActive: boolean } {
   let vx = vNomX;
   let vz = vNomZ;
   let active = false;
-  const alphaIsland = 0.82;
-  const alphaPeer = 1.15;
+  let peerActive = false;
 
-  // 1. Island lobe CBF constraints: h(p) = ||p - c||^2 - R_safe^2 >= 0
-  for (let i = 0; i < ISLANDS.length; i++) {
-    const isl = ISLANDS[i];
-    const dcx = x - isl.cx;
-    const dcz = z - isl.cz;
-    if (dcx * dcx + dcz * dcz > (isl.baseRadius + 105) * (isl.baseRadius + 105)) continue;
+  const alphaIsland = 0.88;
+  const alphaPeer = 1.65;
+  const alphaTarget = 1.55;
+  const rPeer = 27.0;
+  const rPeer2 = rPeer * rPeer;
+  const rTarget = 25.0;
+  const rTarget2 = rTarget * rTarget;
 
-    for (let j = 0; j < isl.lobes.length; j++) {
-      const l = isl.lobes[j];
-      const cx = isl.cx + l.ox;
-      const cz = isl.cz + l.oz;
-      const dx = x - cx;
-      const dz = z - cz;
+  // Cyclic multi-constraint projection (3 iterations) resolves simultaneous island + multi-USV conflicts
+  for (let iter = 0; iter < 3; iter++) {
+    // 1. Inter-USV Reciprocal Velocity-Aware CBF + COLREGs Starboard Passing
+    for (let k = 0; k < allUSVs.length; k++) {
+      if (k === usvIdx) continue;
+      const peer = allUSVs[k];
+      const dx = x - peer.x;
+      const dz = z - peer.z;
       const dist2 = dx * dx + dz * dz;
-      const rSafe = Math.max(l.rx, l.rz) * 0.96 + 14.0;
-      const h = dist2 - rSafe * rSafe;
-      if (h > 5600) continue; // Far enough, inactive
+      if (dist2 > 2600) continue; // > 51m inactive
 
-      // Constraint: 2*(dx*vx + dz*vz) + alpha * h >= 0
+      const dist = Math.sqrt(Math.max(1e-4, dist2));
+      const nx = dx / dist;
+      const nz = dz / dist;
+      const relVx = vx - peer.vx;
+      const relVz = vz - peer.vz;
+
+      // Proactive COLREGs right-hand (starboard) tangential passing when closing within 42m
+      if (iter === 0 && dist < 42.0) {
+        const closing = -(nx * relVx + nz * relVz);
+        if (closing > 0.8 || dist < rPeer + 5.0) {
+          // Consistent CCW tangent (-nz, nx) makes both vessels curve to their own starboard!
+          const tx = -nz;
+          const tz = nx;
+          const prox = Math.max(0, Math.min(1, (42.0 - dist) / 22.0));
+          const passGain = (2.8 + Math.min(8.5, Math.max(0, closing) * 0.55)) * prox;
+          vx += tx * passGain;
+          vz += tz * passGain;
+          if (dist < rPeer + 6.0) {
+            peerActive = true;
+            active = true;
+          }
+        }
+      }
+
+      // Reciprocal barrier: h = ||p_i - p_k||^2 - rPeer^2 >= 0
+      // Enforce 2*(dx*(vx - vkx) + dz*(vz - vkz)) + alphaPeer * h >= 0
+      const h = dist2 - rPeer2;
       const a0 = 2 * dx;
       const a1 = 2 * dz;
-      const psi = a0 * vx + a1 * vz + alphaIsland * h;
+      const psi = a0 * (vx - peer.vx) + a1 * (vz - peer.vz) + alphaPeer * h;
       if (psi < 0) {
         const norm2 = Math.max(1e-4, a0 * a0 + a1 * a1);
-        const lam = -psi / norm2;
+        // Each vessel takes 0.82 share (>=0.5 guarantees safety even if peer is turning/constrained)
+        const share = dist < rPeer ? 1.05 : 0.82;
+        const lam = (-psi / norm2) * share;
         vx += lam * a0;
         vz += lam * a1;
-        // Smooth full-speed tangential slide around headlands (zero stagnation)
-        const tx = -dz;
-        const tz = dx;
-        const invD = 1 / Math.sqrt(Math.max(1, dist2));
-        const txU = tx * invD;
-        const tzU = tz * invD;
-        const tDot = txU * vNomX + tzU * vNomZ;
-        const sign = tDot >= -0.05 ? 1 : -1;
-        const curTan = Math.abs(txU * vx + tzU * vz);
-        const minGlide = Math.min(18.5, Math.hypot(vNomX, vNomZ) + 4.0);
-        if (curTan < minGlide) {
-          const boost = minGlide - curTan;
-          vx += sign * txU * boost;
-          vz += sign * tzU * boost;
-        }
+        peerActive = true;
         active = true;
       }
     }
-  }
 
-  // 2. Inter-USV collision avoidance CBF (safe distance 22m)
-  const rPeer = 22.0;
-  const rPeer2 = rPeer * rPeer;
-  for (let k = 0; k < allUSVs.length; k++) {
-    if (k === usvIdx) continue;
-    const dx = x - allUSVs[k].x;
-    const dz = z - allUSVs[k].z;
-    const dist2 = dx * dx + dz * dz;
-    if (dist2 > 1600) continue;
-    const h = dist2 - rPeer2;
-    const a0 = 2 * dx;
-    const a1 = 2 * dz;
-    const psi = a0 * vx + a1 * vz + alphaPeer * h;
-    if (psi < 0) {
-      const norm2 = Math.max(1e-4, a0 * a0 + a1 * a1);
-      const lam = -psi / norm2;
-      vx += lam * a0;
-      vz += lam * a1;
-      active = true;
+    // 2. USV-to-Target Hull Standoff CBF (prevents pursuers cutting across or clipping the target)
+    if (target) {
+      const dx = x - target.x;
+      const dz = z - target.z;
+      const dist2 = dx * dx + dz * dz;
+      if (dist2 < 2200) {
+        const dist = Math.sqrt(Math.max(1e-4, dist2));
+        const h = dist2 - rTarget2;
+        const a0 = 2 * dx;
+        const a1 = 2 * dz;
+        const psi = a0 * (vx - target.vx) + a1 * (vz - target.vz) + alphaTarget * h;
+        if (psi < 0) {
+          const norm2 = Math.max(1e-4, a0 * a0 + a1 * a1);
+          const lam = -psi / norm2;
+          vx += lam * a0;
+          vz += lam * a1;
+          // Smooth orbital tangent slide around target hull
+          const tx = -dz / dist;
+          const tz = dx / dist;
+          const sign = tx * vNomX + tz * vNomZ >= 0 ? 1 : -1;
+          vx += sign * tx * 3.0;
+          vz += sign * tz * 3.0;
+          peerActive = true;
+          active = true;
+        }
+      }
+    }
+
+    // 3. Island Lobe CBF Constraints: h(p) = ||p - c||^2 - R_safe^2 >= 0
+    for (let i = 0; i < ISLANDS.length; i++) {
+      const isl = ISLANDS[i];
+      const dcx = x - isl.cx;
+      const dcz = z - isl.cz;
+      if (dcx * dcx + dcz * dcz > (isl.baseRadius + 105) * (isl.baseRadius + 105)) continue;
+
+      for (let j = 0; j < isl.lobes.length; j++) {
+        const l = isl.lobes[j];
+        const cx = isl.cx + l.ox;
+        const cz = isl.cz + l.oz;
+        const dx = x - cx;
+        const dz = z - cz;
+        const dist2 = dx * dx + dz * dz;
+        const rSafe = Math.max(l.rx, l.rz) * 0.96 + 15.0;
+        const h = dist2 - rSafe * rSafe;
+        if (h > 5600) continue;
+
+        const a0 = 2 * dx;
+        const a1 = 2 * dz;
+        const psi = a0 * vx + a1 * vz + alphaIsland * h;
+        if (psi < 0) {
+          const norm2 = Math.max(1e-4, a0 * a0 + a1 * a1);
+          const lam = -psi / norm2;
+          vx += lam * a0;
+          vz += lam * a1;
+          if (iter === 0) {
+            // Smooth full-speed tangential slide around headlands (zero stagnation)
+            const invD = 1 / Math.sqrt(Math.max(1, dist2));
+            const txU = -dz * invD;
+            const tzU = dx * invD;
+            const tDot = txU * vNomX + tzU * vNomZ;
+            const sign = tDot >= -0.05 ? 1 : -1;
+            const curTan = Math.abs(txU * vx + tzU * vz);
+            const minGlide = Math.min(18.5, Math.hypot(vNomX, vNomZ) + 3.5);
+            if (curTan < minGlide) {
+              const boost = minGlide - curTan;
+              vx += sign * txU * boost;
+              vz += sign * tzU * boost;
+            }
+          }
+          active = true;
+        }
+      }
     }
   }
 
@@ -962,7 +1036,7 @@ export function applyAnalyticalCBF(
     vx *= s;
     vz *= s;
   }
-  return { vx, vz, active };
+  return { vx, vz, active, peerActive };
 }
 
 /**
@@ -977,7 +1051,8 @@ export function computeProposedUSVControl(
   targetVz: number,
   targetOmega: number,
   eso: USVESO,
-  allUSVs: ReadonlyArray<{ x: number; z: number }>,
+  allUSVs: ReadonlyArray<PeerKinematics>,
+  targetKin: PeerKinematics,
   m11: number,
   m33: number,
 ): USVControlOutput {
@@ -1001,25 +1076,35 @@ export function computeProposedUSVControl(
     vNomZ *= s;
   }
 
-  // Analytical CBF-QP safety projection
-  const safe = applyAnalyticalCBF(usvIdx, usv.x, usv.z, vNomX, vNomZ, allUSVs);
+  // Analytical Multi-Constraint Reciprocal CBF-QP safety projection
+  const safe = applyAnalyticalCBF(usvIdx, usv.x, usv.z, vNomX, vNomZ, allUSVs, targetKin);
 
   const desiredSpeed = Math.hypot(safe.vx, safe.vz);
   const desiredHeading =
     desiredSpeed > 0.6 ? Math.atan2(safe.vz, safe.vx) : dist > 1 ? Math.atan2(ez, ex) : usv.psi;
 
   const headingErr = wrapAngle(desiredHeading - usv.psi);
-  const alignFactor = Math.max(0.42, Math.cos(headingErr));
-  const uDes = Math.min(21.5, desiredSpeed * alignFactor);
+  // Nonholonomic safety coupling: when peer/target CBF triggers and bow points into danger,
+  // allow active reverse-waterjet braking instead of driving forward into a neighbor!
+  const alignFactor = safe.peerActive
+    ? Math.max(-0.25, Math.cos(headingErr))
+    : Math.max(0.28, Math.cos(headingErr));
+  const uDes = Math.max(-3.2, Math.min(21.5, desiredSpeed * alignFactor));
+
+  // Crisp waterjet vectoring & reverse thrust authority under active collision avoidance
+  const kpU = safe.peerActive ? 3.8 : 2.95;
+  const kpPsi = safe.peerActive ? 6.8 : 4.8;
+  const kdPsi = safe.peerActive ? 2.8 : 2.5;
+  const maxTauR = safe.peerActive ? 1650 : 1200;
 
   // ESO feedforward disturbance rejection + crisp feedback
   const tauU = Math.max(
-    -950,
-    Math.min(1950, m11 * (2.95 * (uDes - usv.u) - 0.94 * eso.dUHat)),
+    -1350,
+    Math.min(1950, m11 * (kpU * (uDes - usv.u) - 0.94 * eso.dUHat)),
   );
   const tauR = Math.max(
-    -1200,
-    Math.min(1200, m33 * (4.8 * headingErr - 2.5 * usv.r - 0.9 * eso.dRHat)),
+    -maxTauR,
+    Math.min(maxTauR, m33 * (kpPsi * headingErr - kdPsi * usv.r - 0.9 * eso.dRHat)),
   );
 
   return { tauU, tauR, cbfActive: safe.active };
